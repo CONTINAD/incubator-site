@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$INCUBATOR · holders hatch a coin every round</title>
+<meta name="description" content="Holders pitch coins and vote with their bags. When the round closes, the winner launches on pump.fun and its creator fees are paid back to $INCUBATOR holders.">
+<meta name="theme-color" content="#F07014">
+<meta property="og:title" content="$INCUBATOR">
+<meta property="og:description" content="Holders pitch coins. The winner hatches on pump.fun. Its fees come back to the nest.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="art/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="art/share.jpg">
+<link rel="icon" href="art/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="preload" as="image" href="art/st0-intact.webp">
+</head>
+<body>
+<a class="skip" href="#round">Skip to the round</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Incubator home">
+    <img src="art/mark.svg" alt="" width="34" height="34">
+    <span>Incubator</span>
+  </a>
+  <nav class="links" aria-label="Sections">
+    <a href="#clutch">Clutch</a>
+    <a href="#hatched">Hatched</a>
+    <a href="#how">How it runs</a>
+    <a href="#fees">Fees</a>
+  </nav>
+  <div class="nav-r">
+    <button class="ca" id="ca" type="button" disabled>
+      <span class="ca-k">CA</span><span class="ca-v" id="caText">soon</span>
+    </button>
+    <button class="btn btn-ink" id="connect" type="button">Connect</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO: the egg + the live round ============ -->
+  <section class="hero" aria-label="Live round">
+    <div class="lamp" aria-hidden="true"></div>
+
+    <div class="hero-l">
+      <p class="pill"><span class="dot" id="liveDot"></span><span id="liveText">Opens at launch</span></p>
+      <h1 class="h1">
+        <span>Pitch it.</span>
+        <span>Back it.</span>
+        <span class="soft">Hatch it.</span>
+      </h1>
+      <p class="lede">Holders pitch coins and vote with their bags. Every <b id="minsH">10</b> minutes the winner launches on pump.fun, and <b id="shareH">70%</b> of its creator fees are paid to $INCUBATOR holders.</p>
+      <a class="btn btn-ink btn-lg" href="#clutch" id="pitchJump">Pitch a coin</a>
+    </div>
+
+    <div class="egg-stage" id="eggStage" role="img" aria-label="An egg that cracks as the round runs out and hatches the winner">
+      <div class="egg-shadow"></div>
+      <button class="egg" id="egg" type="button" aria-label="Tap the egg">
+        <img class="st on" data-st="0" src="art/st0-intact.webp" alt="" width="1024" height="1024" fetchpriority="high">
+        <img class="st" data-st="1" src="art/st1-crack.webp" alt="" width="1024" height="1024">
+        <img class="st" data-st="2" src="art/st3-peek.webp" alt="" width="1024" height="1024">
+        <img class="st" data-st="3" src="art/st4-hatch.webp" alt="" width="1024" height="1024">
+      </button>
+      <div class="flakes" id="flakes" aria-hidden="true"></div>
+      <div class="hatch-tag" id="hatchTag" hidden>
+        <span class="ht-k">Just hatched</span>
+        <span class="ht-t" id="hatchTicker"></span>
+      </div>
+    </div>
+
+    <aside class="round" id="round" aria-label="Current round">
+      <div class="round-top">
+        <span class="lbl" id="roundLbl">Round 1</span>
+        <span class="lbl right" id="roundState">waiting for launch</span>
+      </div>
+      <div class="clock" id="clock" aria-live="off"><span id="mm">10</span><i>:</i><span id="ss">00</span></div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+
+      <ol class="votes" id="topVotes" aria-label="Leading pitches"></ol>
+      <p class="empty" id="topEmpty">No pitches yet. The first one goes up the minute the nest opens.</p>
+
+      <form class="mini" id="mini" novalidate>
+        <label class="sr" for="mTicker">Ticker</label>
+        <span class="mini-d">$</span><input id="mTicker" maxlength="10" autocomplete="off" spellcheck="false" placeholder="TICKER">
+        <label class="sr" for="mName">Name</label>
+        <input id="mName" maxlength="32" autocomplete="off" placeholder="Pitch a coin">
+        <button class="mini-go" type="submit" aria-label="Continue your pitch">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="last" id="last">
+        <span class="lbl">Last hatched</span>
+        <div class="last-row" id="lastRow"><span class="muted">Nothing hatched yet.</span></div>
+      </div>
+    </aside>
+
+    <div class="word" aria-hidden="true"><span id="word">INCUBATOR</span></div>
+  </section>
+
+  <!-- ============ CLUTCH (all pitches) ============ -->
+  <section class="clutch" id="clutch" aria-labelledby="clutchH">
+    <div class="sec-head">
+      <span class="idx">01</span>
+      <h2 id="clutchH">The clutch</h2>
+      <p class="sec-note">Pitch a coin, or back one. Weights are an estimate from the latest holder snapshot; the real count is taken once, when the clock hits zero.</p>
+    </div>
+    <div class="pitch" id="pitch">
+      <div class="pitch-h"><b>Your pitch</b><span id="pitchRule">Hold $INCUBATOR to pitch. One pitch per wallet per hour.</span></div>
+    <form class="pform" id="pform" novalidate>
+      <label class="f f-tk"><span>Ticker</span>
+        <input id="fTicker" name="ticker" maxlength="10" autocomplete="off" spellcheck="false" placeholder="SPIN" required>
+      </label>
+      <label class="f f-nm"><span>Name</span>
+        <input id="fName" name="name" maxlength="32" autocomplete="off" placeholder="Moon Laundry" required>
+      </label>
+      <label class="f f-pt"><span>The pitch, one line</span>
+        <input id="fPitch" name="pitch" maxlength="140" autocomplete="off" placeholder="What is it, and why does it hatch?" required>
+      </label>
+      <label class="f f-x"><span>X link <em>optional</em></span>
+        <input id="fX" name="x" maxlength="120" autocomplete="off" inputmode="url" placeholder="https://x.com/...">
+      </label>
+      <button class="btn btn-ink btn-lg f-go" id="fGo" type="submit">Pitch it</button>
+      <p class="form-msg" id="fMsg" role="status"></p>
+    </form>
+    </div>
+    <div class="board" id="board" role="list"></div>
+    <div class="board-empty" id="boardEmpty" aria-label="No pitches yet">
+      <div class="ghost-row"><span>01</span><i></i><i></i><i></i></div>
+      <div class="ghost-row"><span>02</span><i></i><i></i><i></i></div>
+      <div class="ghost-row"><span>03</span><i></i><i></i><i></i></div>
+      <p class="be-small">Pitches line up here once $INCUBATOR is live. Unpicked pitches stay in the clutch for 24 hours, so a good one can win a later round.</p>
+    </div>
+  </section>
+
+  <!-- ============ HATCHED ============ -->
+  <section class="hatched" id="hatched" aria-labelledby="hatchedH">
+    <div class="sec-head on-ink">
+      <span class="idx">02</span>
+      <h2 id="hatchedH">Hatched</h2>
+      <p class="sec-note">Every coin the holders launched, newest first. Each one's creator fees feed the nest.</p>
+    </div>
+    <div class="hgrid" id="hgrid"></div>
+    <div class="hempty" id="hempty" aria-label="No coins hatched yet">
+      <div class="ghost"><span>#1</span></div><div class="ghost"><span>#2</span></div><div class="ghost"><span>#3</span></div><div class="ghost"><span>#4</span></div>
+      <p>The first hatch lands at the end of the first round with a winner.</p>
+    </div>
+    <ol class="rounds" id="roundsLog" aria-label="Recent rounds"></ol>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section class="how" id="how" aria-labelledby="howH">
+    <div class="sec-head">
+      <span class="idx">03</span>
+      <h2 id="howH">How a round runs</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <figure><img src="art/st0-intact.webp" alt="A whole egg" width="1024" height="1024" loading="lazy"></figure>
+        <span class="t" data-t="0">00:00</span>
+        <h3>Pitch</h3>
+        <p>Holders post a ticker, a name and one line. Duplicates and banned words bounce.</p>
+      </li>
+      <li class="step">
+        <figure><img src="art/st1-crack.webp" alt="The egg starts to crack" width="1024" height="1024" loading="lazy"></figure>
+        <span class="t" data-t="1">any time</span>
+        <h3>Back it</h3>
+        <p>Sign a message with your wallet (no transaction) and pick one pitch. You can move your vote until zero.</p>
+      </li>
+      <li class="step">
+        <figure><img src="art/st3-peek.webp" alt="A chick peeks out of the shell" width="1024" height="1024" loading="lazy"></figure>
+        <span class="t" data-t="2">zero</span>
+        <h3>Count</h3>
+        <p>One holder snapshot, taken at the same instant for everyone. Your vote weighs what you hold right then.</p>
+      </li>
+      <li class="step">
+        <figure><img src="art/st4-hatch.webp" alt="The chick hatches out of the egg" width="1024" height="1024" loading="lazy"></figure>
+        <span class="t" data-t="3">+1 min</span>
+        <h3>Hatch</h3>
+        <p>The winner launches on pump.fun with no dev buy. Its creator fees are claimed every 10 minutes and shared with holders.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ FEES ============ -->
+  <section class="fees" id="fees" aria-labelledby="feesH">
+    <div class="sec-head">
+      <span class="idx">04</span>
+      <h2 id="feesH">Fees back to the nest</h2>
+      <p class="sec-note">Every hatchling is launched by the same wallet, so all their creator fees land in one claim. <b id="shareF">70%</b> goes to holders in SOL. The rest pays for the next launches.</p>
+    </div>
+    <ul class="stats">
+      <li><span class="sv" id="sClaimed">0</span><span class="sk">SOL claimed</span></li>
+      <li><span class="sv" id="sPaid">0</span><span class="sk">SOL paid to holders</span></li>
+      <li><span class="sv" id="sPayees">0</span><span class="sk">wallets paid</span></li>
+      <li><span class="sv" id="sHatched">0</span><span class="sk">coins hatched</span></li>
+    </ul>
+    <div class="mine" id="mine" hidden>
+      <span class="lbl">Your wallet</span>
+      <p><b id="mWallet"></b> · holds <b id="mBal">0</b> INCUBATOR · owed <b id="mOwed">0</b> SOL · paid <b id="mPaid">0</b> SOL</p>
+    </div>
+  </section>
+
+  <!-- ============ FINE PRINT ============ -->
+  <section class="fine" aria-labelledby="fineH">
+    <div class="sec-head">
+      <span class="idx">05</span>
+      <h2 id="fineH">Fine print</h2>
+    </div>
+    <dl class="rules" id="rules">
+      <div><dt>Round</dt><dd><b data-r="roundMinutes">10</b> minutes. No winner without quorum: at least <b data-r="quorumPct">0.05</b>% of supply backing it.</dd></div>
+      <div><dt>Pitching</dt><dd>Hold <b data-r="submitMinHold">the minimum</b> INCUBATOR. One pitch per wallet per hour. Unpicked pitches stay 24 hours.</dd></div>
+      <div><dt>Voting</dt><dd>Hold <b data-r="voteMinHold">the minimum</b> INCUBATOR. Weight is your balance in the snapshot at zero, so moving tokens between wallets mid-round doesn't count twice.</dd></div>
+      <div><dt>Payouts</dt><dd>In SOL, once you're owed <b data-r="minPayoutSol">0.002</b> SOL. Only current holders are paid: sell out and what you were owed goes back to the pot.</dd></div>
+      <div><dt>Launches</dt><dd>About 0.02 SOL each, paid from the launch fund. If the fund is empty the winner waits for the next round that can pay.</dd></div>
+      <div><dt>Whales</dt><dd>A big bag can pick the winner. That's how bag-weighted votes work, and we'd rather say it than hide it.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-big"><span class="fb-k">Next hatch in</span><span class="fb-clock" id="footClock">10:00</span></div>
+  <div class="foot-r">
+    <div class="foot-links" id="footLinks">
+      <a id="lPump" href="#" aria-disabled="true">pump.fun</a>
+      <a id="lDex" href="#" aria-disabled="true">DexScreener</a>
+      <a id="lX" href="#" aria-disabled="true">X</a>
+      <a id="lTg" href="#" aria-disabled="true">Telegram</a>
+    </div>
+    <p class="colophon">$INCUBATOR. Not financial advice. Hatchlings are memecoins launched by holder vote; most go to zero.</p>
+  </div>
+</footer>
+
+<!-- wallet picker -->
+<div class="modal" id="wmodal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wmH">
+    <button class="x" id="wClose" type="button" aria-label="Close">×</button>
+    <h3 id="wmH">Sign in with your wallet</h3>
+    <p class="muted">You sign a plain message. No transaction, no approval, nothing leaves your wallet.</p>
+    <div class="wlist" id="wlist"></div>
+    <p class="form-msg" id="wMsg" role="status"></p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="grain" aria-hidden="true"></div>
+
+<script src="config.js?v=1"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
