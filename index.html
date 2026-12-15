@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>$INCUBATOR · Pitch a coin. Holders hatch it.</title>
-<meta name="description" content="Holders pitch coin ideas and back them with their bags. When the round clock hits zero, the top pitch launches on pump.fun and 70% of its creator fees come back to $INCUBATOR holders.">
-<meta name="theme-color" content="#EFEBE3">
-<meta property="og:title" content="$INCUBATOR · Pitch a coin. Holders hatch it.">
-<meta property="og:description" content="Every round, the top holder pitch launches on pump.fun. 70% of its creator fees come back to holders.">
+<title>$INCUBATOR · Pitch a coin. Holders launch one.</title>
+<meta name="description" content="Holders pitch coins and back them with their bags. Every round, the most-backed pitch launches on pump.fun and 70% of its creator fees go back to $INCUBATOR holders in SOL.">
+<meta name="theme-color" content="#F6F6F3">
+<meta property="og:title" content="$INCUBATOR · Pitch a coin. Holders launch one.">
+<meta property="og:description" content="Every round, the most-backed holder pitch launches on pump.fun. 70% of its creator fees go back to holders.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://continad.github.io/incubator-site/art/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,336 +15,242 @@
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="css/site.css?v=2">
+<link rel="stylesheet" href="css/site.css?v=3">
+<script src="config.js"></script>
 </head>
 <body>
-<a class="skip" href="#composer">Skip to the pitch composer</a>
+<a class="skip" href="#desk">Skip to the pitch desk</a>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Incubator home">
-    <img src="art/mark.svg" alt="" width="28" height="28">
-    <span>incubator</span>
-  </a>
-  <nav class="links" aria-label="Sections">
-    <a href="#board">Board</a>
-    <a href="#follow">How a pitch hatches</a>
-    <a href="#call">Launch call</a>
-    <a href="#hatchery">Hatchery</a>
-    <a href="#fees">Fees</a>
-    <a href="#faq">FAQ</a>
-  </nav>
-  <div class="nav-r">
-    <button class="ca" id="ca" type="button" disabled title="Contract address">
-      <span class="ca-k">CA</span><span class="ca-v" id="caText">at launch</span>
-    </button>
-    <button class="btn btn-ink btn-sm" id="connect" type="button">Connect wallet</button>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Incubator, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 19A8 8 0 0 1 24 19Z"/><rect x="5" y="21.5" width="22" height="3" rx="1.5"/></svg>
+      <span>Incubator</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#board">Board</a>
+      <a href="#how">How it runs</a>
+      <a href="#fees">Fees</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-r">
+      <button class="ca-pill" id="caPill" type="button" disabled><span>CA</span><b id="caPillVal">At launch</b></button>
+      <button class="btn ink" id="connect" type="button">Connect</button>
+    </div>
   </div>
 </header>
 
 <main id="top">
 
-<!-- ================= HERO: the chamber + the composer ================= -->
-<section class="hero" aria-label="The live round and the pitch composer">
-
-  <div class="hero-copy">
-    <p class="pill"><i class="dot" id="liveDot"></i><span id="liveText">Round 1 opens at launch</span></p>
-    <h1>Pitch a coin.<br><span class="q">Holders hatch it.</span></h1>
-    <p class="lede"><b>A launchpad run by its holders.</b> Pitch a coin and back the ones you like with your bag. Every <span data-mins>10</span> minutes the top pitch launches on pump.fun, and <span data-share>70%</span> of its creator fees come back to $INCUBATOR holders.</p>
-  </div>
-
-  <div class="chamber" id="chamber">
-    <canvas id="candle" aria-hidden="true"></canvas>
-    <div class="ch-top">
-      <span class="lbl" id="chRound">Round 1</span>
-      <span class="lbl ch-state"><i class="dot" id="chDot"></i><span id="chState">Opens at launch</span></span>
-    </div>
-    <div class="egg-slot" id="eggSlot" aria-hidden="true"><div class="egg-fallback"></div></div>
-    <div class="ch-bottom">
-      <p class="ch-inside" id="chInside"></p>
-      <div class="clock-row">
-        <div class="clock"><span id="mm">10</span><i>:</i><span id="ss">00</span></div>
-        <p class="clock-note" id="clockNote">Round 1 starts the minute $INCUBATOR launches. Each round runs <span data-mins>10</span> minutes.</p>
+<section class="hero">
+  <div class="wrap hero-top">
+    <div class="hero-main"><span class="eyebrow" id="eyebrow"><i></i><span id="eyebrowTxt">Round 1 opens when $INCUBATOR goes live</span></span>
+    <h1 class="h1"><span class="ln">Pitch a coin.</span> <span class="ln mute">Holders launch one.</span></h1></div>
+    <div class="hero-aside">
+      <p class="lede">Holders pitch coins and back them with their bags. Every <b data-rule="mins">10 minutes</b> the most-backed pitch launches on pump.fun, and <b data-rule="share">70%</b> of its creator fees come back to holders in SOL.</p>
+      <div class="contract" id="contract">
+        <div class="c-row"><span class="c-k">Contract</span><span class="c-v mono" id="caVal">Launching on pump.fun</span><span class="c-act"><button class="mini" id="caCopy" type="button" disabled>Copy</button><a class="mini" id="caScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
       </div>
-      <div class="bar"><i id="barFill"></i></div>
-      <ol class="top3" id="top3"></ol>
     </div>
   </div>
 
-  <div class="composer" id="composer">
-    <div class="cmp-head">
-      <span class="lbl">Pitch composer</span>
-      <span class="cmp-note">Nothing leaves this page until you submit.</span>
-    </div>
-    <form class="cmp-body" id="pform" autocomplete="off" novalidate>
-      <div class="fields">
-        <label class="fld"><span>Coin name</span><input id="fName" name="name" maxlength="32" placeholder="Moon Laundry" required></label>
-        <label class="fld fld-tk"><span>Ticker</span><b class="tk-dollar">$</b><input id="fTicker" name="ticker" maxlength="10" placeholder="SPIN" required autocapitalize="characters" spellcheck="false"></label>
-        <label class="fld fld-pitch"><span>The pitch <em id="pitchCount">0 / 140</em></span><textarea id="fPitch" name="pitch" maxlength="140" rows="2" placeholder="One line. What is it, and why would anyone buy it?" required></textarea></label>
-        <label class="fld fld-x"><span>X post <em>optional</em></span><input id="fX" name="x" maxlength="200" placeholder="https://x.com/…" inputmode="url" spellcheck="false"></label>
-      </div>
-      <figure class="logo-prev">
-        <div class="logo-box" id="cLogo"></div>
-        <figcaption id="logoCap">Type a ticker. This is the logo the engine draws and uploads.</figcaption>
-      </figure>
-      <div class="pump">
-        <div class="lbl">On pump.fun</div>
-        <div class="pump-card">
-          <div class="pump-logo" id="pLogo"></div>
-          <div class="pump-txt">
-            <p class="pump-name"><b id="pName">Coin name</b> <span id="pTicker">$TICKER</span></p>
-            <p class="pump-by">created by the $INCUBATOR launch wallet · not launched</p>
-            <p class="pump-desc" id="pDesc"></p>
+  <div class="wrap">
+    <div class="desk" id="desk">
+      <form class="pitch" id="pitch" novalidate>
+        <div class="col-head"><span>Your pitch</span><span class="step mono">01</span></div>
+        <div class="pair">
+          <label class="fld"><span>Name</span><input id="fName" name="name" maxlength="32" autocomplete="off" placeholder="Toast Club" spellcheck="false"></label>
+          <label class="fld tick"><span>Ticker</span><i class="mono">$</i><input id="fTicker" name="ticker" maxlength="10" autocomplete="off" placeholder="TOAST" spellcheck="false" autocapitalize="characters"></label>
+        </div>
+        <label class="fld"><span>The pitch <em class="mono" id="fCount">0/140</em></span><textarea id="fPitch" name="pitch" maxlength="140" rows="2" placeholder="One line. What it is and why anyone would hold it."></textarea></label>
+        <div class="fld img-fld">
+          <span>Image <em>optional</em></span>
+          <div class="img-row">
+            <button class="btn line sm" id="fImgBtn" type="button">Upload image</button>
+            <span class="img-name" id="fImgName">No image: we set your ticker in type.</span>
+            <button class="mini" id="fImgClear" type="button" hidden>Remove</button>
           </div>
+          <input id="fImg" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </div>
+        <details class="links-fld"><summary>Add links <em>optional</em></summary>
+          <label class="fld"><span>X</span><input id="fX" name="x" maxlength="200" placeholder="https://x.com/…" inputmode="url"></label>
+          <label class="fld"><span>Website</span><input id="fSite" name="site" maxlength="200" placeholder="https://…" inputmode="url"></label>
+        </details>
+        <button class="btn ink wide" id="submit" type="submit" disabled>Pitching opens at launch</button>
+        <p class="form-msg" id="fMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="stage" id="stage">
+        <div class="col-head"><span>Launch preview</span><span class="mono soft">as it goes to pump.fun</span></div>
+        <article class="card" id="card" aria-label="Launch preview">
+          <button class="card-img" id="cardImg" type="button" aria-label="Upload an image for this coin"></button>
+          <div class="card-body">
+            <div class="card-title"><h3 id="cName">Toast Club</h3><span class="card-tick mono" id="cTick">$TOAST</span></div>
+            <p class="card-desc" id="cDesc"></p>
+            <dl class="card-meta">
+              <div><dt>Creator</dt><dd>Incubator launch wallet</dd></div>
+              <div><dt>Dev buy</dt><dd id="cDev">0 SOL</dd></div>
+              <div><dt>Creator fees</dt><dd id="cFees">70% holders · 30% launch fund</dd></div>
+            </dl>
+          </div>
+        </article>
+        <p class="stage-note" id="stageNote">Drop an image on the card, or leave it and your ticker becomes the logo.</p>
+      </div>
+
+      <aside class="round" id="round" aria-label="This round">
+        <div class="col-head"><span>Round <b class="mono" id="rNo"></b></span><span class="chip" id="rChip">Opens at launch</span></div>
+        <div class="clock">
+          <div class="clock-n mono" id="rClock">10:00</div>
+          <div class="clock-l" id="rClockL">Each round runs ten minutes</div>
+          <div class="bar"><i id="rBar"></i></div>
+        </div>
+        <div class="top">
+          <div class="sub-head"><span>On the board</span><span class="mono soft" id="rCount">0 pitches</span></div>
+          <ol class="top-list" id="rTop"><li class="empty">The board opens with Round 1. The first pitches land here.</li></ol>
+        </div>
+        <div class="you" id="you">
+          <p id="youTxt">Connect a wallet to see if you can pitch and back.</p>
+        </div>
+        <dl class="thresh">
+          <div><dt>Pitch</dt><dd class="mono" id="tPitch">1M $INCUBATOR</dd></div>
+          <div><dt>Back</dt><dd class="mono" id="tBack">10K $INCUBATOR</dd></div>
+          <div><dt>Quorum</dt><dd class="mono" id="tQuorum">0.05% of supply</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="rules" id="rules" aria-labelledby="rulesH">
+  <div class="wrap">
+    <div class="sec-row"><h2 class="h-sm" id="rulesH">The rules in five numbers</h2><span class="soft">Read from the engine, not typed in</span></div>
+    <ul class="ledger" id="ledger">
+      <li><b class="mono" data-n="mins">10:00</b><span>per round, then the top pitch launches</span></li>
+      <li><b class="mono" data-n="pitch">1M</b><span>$INCUBATOR held to pitch a coin</span></li>
+      <li><b class="mono" data-n="back">10K</b><span>$INCUBATOR held to back a pitch</span></li>
+      <li><b class="mono" data-n="quorum">0.05%</b><span>of supply has to back the winner</span></li>
+      <li><b class="mono" data-n="share">70%</b><span>of every launch's creator fees go to holders</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="story" id="how" aria-labelledby="howH">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="howH">One round, <span class="mute">start to finish.</span></h2>
+      <button class="btn line sm" id="storyBtn" type="button" aria-pressed="false">Pause</button>
+    </div>
+    <div class="story-grid">
+      <ol class="steps" id="steps">
+        <li class="on"><button type="button" data-step="0"><span class="mono">01</span><b>Pitch</b><span>Name, ticker, one line, an image if you have one. It goes on the board for <i data-rule="ttl">24 hours</i>.</span><i class="prog"></i></button></li>
+        <li><button type="button" data-step="1"><span class="mono">02</span><b>Back</b><span>Holders put their bag behind one pitch. Move it any time before the clock runs out.</span><i class="prog"></i></button></li>
+        <li><button type="button" data-step="2"><span class="mono">03</span><b>Count</b><span>At zero the engine takes one holder snapshot. Sold bags don't count. The winner needs quorum.</span><i class="prog"></i></button></li>
+        <li><button type="button" data-step="3"><span class="mono">04</span><b>Launch</b><span>The winner goes live on pump.fun from the launch wallet. Its creator fees flow back to holders.</span><i class="prog"></i></button></li>
+      </ol>
+      <div class="story-stage" id="storyStage" aria-hidden="true">
+        <div class="ss-clock"><span class="mono" id="ssClock">06:42</span><span id="ssLabel">Round open</span></div>
+        <div class="ss-board">
+          <div class="ss-row ghost"><i></i><span></span><em></em></div>
+          <div class="ss-row you" id="ssYou"><i class="ss-img" id="ssImg"></i><span><b id="ssName">Your coin</b><small class="mono" id="ssTick">$TICKER</small></span><em class="ss-meter"><i id="ssMeter"></i><s></s></em></div>
+          <div class="ss-row ghost"><i></i><span></span><em></em></div>
+          <div class="ss-row ghost"><i></i><span></span><em></em></div>
+        </div>
+        <div class="ss-foot" id="ssFoot">
+          <span class="ss-badge" id="ssBadge">On the board</span>
+          <span class="ss-split" id="ssSplit"><b style="--w:70%">Holders <i data-rule="share">70%</i></b><b style="--w:30%">Launch fund <i data-rule="fund">30%</i></b></span>
         </div>
       </div>
-      <div class="cmp-foot">
-        <button class="btn btn-ink" id="fGo" type="submit">Submit pitch</button>
-        <a class="btn btn-line" id="savePng" href="#" target="_blank" rel="noopener" aria-disabled="true">Engine render, PNG</a>
-        <p class="form-msg" id="fMsg" role="status"></p>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- ================= 01 BOARD ================= -->
-<section class="sec" id="board">
-  <div class="sec-head">
-    <p class="idx">01 / The board</p>
-    <h2>This round's pitches. <span class="q">Back one with your bag.</span></h2>
-    <ul class="facts">
-      <li><b>One live vote</b> per wallet. Move it any time before zero.</li>
-      <li><b>Weight is your balance</b> at the snapshot, read once when the clock hits zero.</li>
-      <li><b><span data-r="quorumPct">0.05</span>% of supply</b> has to back the winner, or nothing hatches.</li>
-    </ul>
-  </div>
-  <div class="board-wrap">
-    <div class="board-main">
-      <div class="board-cols" aria-hidden="true"><span>#</span><span>Pitch</span><span>Backing</span><span></span></div>
-      <div class="board" id="boardList" role="list"></div>
-      <div class="board-empty" id="boardEmpty">
-        <div class="ghost-row"><span>01</span><i></i><i class="s"></i></div>
-        <div class="ghost-row"><span>02</span><i></i><i class="s"></i></div>
-        <div class="ghost-row"><span>03</span><i></i><i class="s"></i></div>
-        <p id="boardEmptyTxt">Round 1 opens when $INCUBATOR launches. Pitches show up here the second they're sent.</p>
-      </div>
-    </div>
-    <aside class="log">
-      <p class="lbl">Round log</p>
-      <ol id="roundsLog"></ol>
-      <p class="log-empty" id="logEmpty">No rounds closed yet. Every round lands here with its result, including pitches hidden by mods.</p>
-    </aside>
-  </div>
-</section>
-
-<!-- ================= 02 FOLLOW ONE PITCH ================= -->
-<section class="sec night" id="follow" data-dark>
-  <div class="sec-head">
-    <p class="idx">02 / Follow one pitch</p>
-    <h2>From one line of text <span class="q">to a coin on pump.fun.</span></h2>
-    <p class="sec-side">Five steps, all run by the engine. The cards fill in with what you typed in the composer.</p>
-  </div>
-  <ol class="steps">
-    <li class="step">
-      <div class="step-ui">
-        <div class="ui-pitch"><span class="ui-logo" id="sLogo"></span><span><b id="sTicker">$TICKER</b><small id="sName">Coin name</small></span></div>
-        <p class="ui-line" id="sPitch">Your one-line pitch.</p>
-      </div>
-      <p class="step-n">01</p><h3>Pitch</h3>
-      <p>A holder with <span data-r="submitMinHold">1M</span> $INCUBATOR sends a name, a ticker and one line. The logo is drawn by code, so nobody uploads an image.</p>
-    </li>
-    <li class="step">
-      <div class="step-ui">
-        <div class="ui-vote"><span class="ui-btn" id="sBack">Back $TICKER</span><span class="ui-k">weight</span><span class="ui-v">your balance at 00:00</span></div>
-      </div>
-      <p class="step-n">02</p><h3>Back</h3>
-      <p>Holders with <span data-r="voteMinHold">10K</span> or more back the pitch they want. One live vote per wallet, and it can move until zero.</p>
-    </li>
-    <li class="step">
-      <div class="step-ui">
-        <div class="ui-snap"><span class="ui-clock">00:00</span><span class="ui-k">every balance, read once</span></div>
-      </div>
-      <p class="step-n">03</p><h3>Snapshot</h3>
-      <p>At zero the engine reads every holder's balance from chain one time, so a bag can't vote twice by hopping wallets.</p>
-    </li>
-    <li class="step">
-      <div class="step-ui">
-        <div class="ui-tx"><span><i class="ok"></i>create on pump.fun</span><span>dev buy <b>0 SOL</b></span><span>mint <b>fresh keypair</b></span></div>
-      </div>
-      <p class="step-n">04</p><h3>Launch</h3>
-      <p>The top pitch launches from the launch wallet with no dev buy. About 0.02 SOL each, and the real cost is logged per launch.</p>
-    </li>
-    <li class="step">
-      <div class="step-ui">
-        <div class="ui-split"><span class="sp-a"><b data-share>70%</b> holders</span><span class="sp-b"><b data-fund>30%</b></span></div>
-        <span class="ui-k">claimed every 10 min, paid in SOL</span>
-      </div>
-      <p class="step-n">05</p><h3>Fees</h3>
-      <p>Creator fees from every hatchling are claimed on a timer. <span data-share>70%</span> goes to $INCUBATOR holders by balance, <span data-fund>30%</span> pays for the next launches.</p>
-    </li>
-  </ol>
-</section>
-
-<!-- ================= 03 THE LAUNCH CALL ================= -->
-<section class="sec" id="call">
-  <div class="sec-head">
-    <p class="idx">03 / The launch call</p>
-    <h2>What the engine sends. <span class="q">Built from your pitch.</span></h2>
-    <p class="sec-side">When a pitch wins, these two requests go out from the engine, in this order. Type in the composer and they fill in. Nothing here is sent from your browser.</p>
-  </div>
-  <div class="call">
-    <ul class="call-notes">
-      <li><span class="lbl">Image</span><p>A 1000 × 1000 PNG of the logo in the composer, drawn on the server by the same code.</p></li>
-      <li><span class="lbl">Description</span><p>Starts with the round and the wallet that pitched it, so the coin always points back here.</p></li>
-      <li><span class="lbl">Dev buy</span><p>Amount 0. The launch wallet buys none of the supply and has nothing to sell.</p></li>
-      <li><span class="lbl">Signing</span><p>A fresh mint keypair and the launch wallet sign on the server. No holder signs anything.</p></li>
-    </ul>
-    <div class="code">
-      <div class="code-head"><span><i></i><i></i><i></i></span><span class="lbl">POST pump.fun/api/ipfs</span></div>
-      <pre id="codeMeta"></pre>
-      <div class="code-head"><span class="lbl">then POST pumpportal.fun/api/trade-local</span></div>
-      <pre id="codeCreate"></pre>
     </div>
   </div>
 </section>
 
-<!-- ================= 03 HATCHERY ================= -->
-<section class="sec" id="hatchery">
-  <div class="sec-head">
-    <p class="idx">04 / The hatchery</p>
-    <h2>Every coin holders hatched. <span class="q">No mock-ups.</span></h2>
-    <p class="sec-side">Each card links to the coin's pump.fun page. The wall stays empty until Round 1 has a winner.</p>
-  </div>
-  <div class="wall" id="wall"></div>
-  <div class="wall wall-empty" id="wallEmpty"></div>
-</section>
-
-<!-- ================= 04 FEES ================= -->
-<section class="sec" id="fees">
-  <div class="sec-head">
-    <p class="idx">05 / Fees</p>
-    <h2>Where the fees go. <span class="q">Read from the engine.</span></h2>
-    <p class="sec-side">pump.fun keeps every hatchling's creator fees in one vault for the launch wallet. The engine claims them and splits every claim the same way.</p>
-  </div>
-  <div class="fee-grid">
-    <div class="flow">
-      <div class="node"><span class="lbl">Source</span><b>pump.fun creator vault</b><small>fees from every hatchling, plus $INCUBATOR itself</small></div>
-      <div class="arrow" aria-hidden="true"></div>
-      <div class="node"><span class="lbl">Every 10 minutes</span><b>Claim</b><small>the amount is read from the claim transaction itself</small></div>
-      <div class="arrow" aria-hidden="true"></div>
-      <div class="split">
-        <div class="node accent"><span class="lbl" data-share>70%</span><b>Holders</b><small>paid in SOL by balance. Sell out and your unpaid share is written off.</small></div>
-        <div class="node"><span class="lbl" data-fund>30%</span><b>Launch fund</b><small>pays for the next launches and their gas</small></div>
+<section class="board" id="board" aria-labelledby="boardH">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="boardH">The board. <span class="mute">Most backed first.</span></h2>
+      <span class="soft mono" id="boardMeta"></span>
+    </div>
+    <div class="board-list" id="boardList">
+      <div class="empty-big">
+        <p><b>No pitches yet.</b> The board opens when $INCUBATOR goes live on pump.fun. Write yours now and it's ready to send.</p>
+        <a class="btn line sm" href="#desk">Write a pitch</a>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat"><span class="lbl">Claimed</span><b id="sClaimed">–</b><small>SOL</small></div>
-      <div class="stat"><span class="lbl">Paid to holders</span><b id="sPaid">–</b><small>SOL</small></div>
-      <div class="stat"><span class="lbl">Holders paid</span><b id="sPayees">–</b><small>wallets</small></div>
-      <div class="stat"><span class="lbl">Hatched</span><b id="sHatched">–</b><small>coins</small></div>
-      <p class="stats-note" id="statsNote">Counts start at launch. Until then there's nothing to count.</p>
-      <div class="mine" id="mine" hidden>
-        <span class="lbl">Your wallet</span>
-        <p><b id="mWallet"></b> holds <b id="mBal">–</b> $INCUBATOR</p>
-        <p>Owed <b id="mOwed">0</b> SOL · paid <b id="mPaid">0</b> SOL</p>
-      </div>
+    <div class="sec-row launched-h"><h3 class="h-sm">Launched</h3><span class="soft" id="hatchedMeta">Every launch, with its pump.fun page</span></div>
+    <div class="hatched" id="hatched"><p class="empty-line">Nothing has launched yet. Round 1 starts when the contract goes live.</p></div>
+  </div>
+</section>
+
+<section class="fees" id="fees" aria-labelledby="feesH">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="feesH">Where the fees go.</h2>
+      <span class="soft" id="feesMeta">Totals since launch, straight from the ledger</span>
+    </div>
+    <div class="split">
+      <div class="split-bar"><b id="splitA" style="--w:70%"></b><b id="splitB" style="--w:30%"></b></div>
+      <div class="split-l"><span><i class="dot a"></i><b data-rule="share">70%</b> to $INCUBATOR holders, in SOL, by bag size</span><span><i class="dot b"></i><b data-rule="fund">30%</b> to the launch fund, which pays for the next launch</span></div>
+    </div>
+    <div class="fee-grid">
+      <div class="stat"><span>Fees claimed</span><b class="mono" id="sClaimed">0 SOL</b></div>
+      <div class="stat"><span>Paid to holders</span><b class="mono" id="sPaid">0 SOL</b></div>
+      <div class="stat"><span>Owed, not yet sent</span><b class="mono" id="sOwed">0 SOL</b></div>
+      <div class="stat"><span>Wallets paid</span><b class="mono" id="sPayees">0</b></div>
+    </div>
+    <div class="treasury">
+      <div class="t-row"><span class="c-k">Token</span><span class="c-v mono" id="tTok">Launching on pump.fun</span><span class="c-act"><button class="mini" data-copy="tTok" type="button" disabled>Copy</button><a class="mini" id="tTokScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
+      <div class="t-row"><span class="c-k">Launch wallet</span><span class="c-v mono" id="tWal">Shown at launch</span><span class="c-act"><button class="mini" data-copy="tWal" type="button" disabled>Copy</button><a class="mini" id="tWalScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
+      <p class="t-note">The launch wallet creates every coin, claims its creator fees and sends holder payouts. Payouts under <b class="mono" data-rule="minpay">0.002 SOL</b> wait until they're worth the transaction.</p>
     </div>
   </div>
 </section>
 
-<!-- ================= 05 RULES ================= -->
-<section class="sec" id="rules">
-  <div class="sec-head">
-    <p class="idx">06 / The engine</p>
-    <h2>What it does. <span class="q">What it can't stop.</span></h2>
-    <p class="sec-side">The engine is the only thing that launches or pays. These are its rules as written in the code.</p>
-  </div>
-  <div class="lists">
-    <div class="list">
-      <h3>It does</h3>
-      <ul>
-        <li>Weigh each vote by the wallet's balance at the snapshot.</li>
-        <li>Refuse a ticker that's already on the board or already hatched.</li>
-        <li>Carry losing pitches into the next rounds for <span data-r="ideaTtlHours">24</span> hours.</li>
-        <li>Write every round's result to the round log, including pitches hidden by mods.</li>
-        <li>Stop payouts if the wallet holds less than it owes.</li>
-      </ul>
-    </div>
-    <div class="list">
-      <h3>It won't</h3>
-      <ul>
-        <li>Buy any of a hatchling's supply. The dev buy is 0.</li>
-        <li>Launch a pitch that misses quorum.</li>
-        <li>Take uploaded images. Every logo is drawn by code.</li>
-        <li>Ask you to sign a transaction. Sign-in is a message only.</li>
-        <li>Launch more than 48 coins a day.</li>
-      </ul>
-    </div>
-    <div class="list">
-      <h3>It can't stop</h3>
-      <ul>
-        <li>A whale picking the winner. Votes weigh bags, so big bags count more.</li>
-        <li>A hatchling going to zero. They're fresh pump.fun coins.</li>
-        <li>Someone launching the same idea somewhere else first.</li>
-        <li>Quiet rounds. No pitches means nothing hatches and nothing is spent.</li>
-      </ul>
+<section class="faq" id="faq" aria-labelledby="faqH">
+  <div class="wrap faq-grid">
+    <div><h2 class="h2" id="faqH">Straight <span class="mute">answers.</span></h2></div>
+    <div class="qa">
+      <details><summary>Who can pitch?</summary><p>Anyone holding <b data-rule="pitchHold">1M</b> $INCUBATOR. One pitch per wallet every <span data-rule="cool">60 minutes</span>. Sign in with your wallet: it signs a message, never a transaction.</p></details>
+      <details><summary>How does backing work?</summary><p>Hold at least <b data-rule="backHold">10K</b> and pick one pitch. Your weight is your bag at the moment the round closes, so buying late counts and selling early doesn't. You can move your backing until zero.</p></details>
+      <details><summary>What if nothing reaches quorum?</summary><p>Nothing launches that round. Pitches stay on the board until they expire, and the next round counts again.</p></details>
+      <details><summary>Can I use my own image?</summary><p>Yes. Upload a PNG, JPG, WebP or GIF and it becomes the coin's image on pump.fun. Leave it out and the engine sets your ticker in type on a flat colour.</p></details>
+      <details><summary>Who pays for the launch?</summary><p>The launch fund, which is the 30% share of creator fees. The dev buy is <b data-rule="dev">0 SOL</b>, so there is no team bag in any coin.</p></details>
+      <details><summary>Can a whale pick the winner?</summary><p>A big bag counts more, that's the design. The winner still needs <b data-rule="quorum">0.05%</b> of supply behind it, and every vote is counted from one snapshot at the close.</p></details>
+      <details><summary>Can pitches be removed?</summary><p>Duplicates are refused and point to the original. Mods can hide a pitch that breaks the rules, and each round shows how many were hidden.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ================= 06 FAQ ================= -->
-<section class="sec" id="faq">
-  <div class="sec-head">
-    <p class="idx">07 / Questions</p>
-    <h2>Asked before launch.</h2>
-  </div>
-  <div class="faq">
-    <details><summary>Do I spend $INCUBATOR to pitch or vote?</summary><p>No. Nothing leaves your wallet. You sign one message to prove the wallet is yours, and the engine reads your balance from chain.</p></details>
-    <details><summary>Who is the creator of each hatchling?</summary><p>The $INCUBATOR launch wallet. pump.fun pays creator fees to whoever created the coin, and here that's the engine, so it can claim them and split them.</p></details>
-    <details><summary>What if I sell before payouts?</summary><p>Only current holders are paid. If a wallet sells out, its unpaid share is written off and stays in the pot for everyone else.</p></details>
-    <details><summary>Can one wallet win every round?</summary><p>A big enough bag can. Votes weigh balances, so a whale backing a pitch moves it a lot. The snapshot stops one bag counting twice. It doesn't stop a big bag counting big.</p></details>
-    <details><summary>What stops spam and copies?</summary><p>Pitching takes <span data-r="submitMinHold">1M</span> $INCUBATOR and one pitch per wallet per hour. Tickers already on the board or already hatched are refused, a word filter runs on every pitch, and mods can hide a pitch before it wins. Hides are counted in the round log.</p></details>
-    <details><summary>What happens to a pitch that loses?</summary><p>It stays on the board with its backing for the next rounds, until it wins or <span data-r="ideaTtlHours">24</span> hours pass.</p></details>
-    <details><summary>Is $INCUBATOR an investment?</summary><p>No. It's a memecoin. Hatchlings are fresh pump.fun coins, and most fresh coins go to zero.</p></details>
+<section class="close">
+  <div class="wrap close-in">
+    <h2 class="h1 sm">Pitch the next one.</h2>
+    <a class="btn ink" href="#desk">Write a pitch</a>
   </div>
 </section>
 
-<!-- ================= CTA ================= -->
-<section class="cta night" data-dark>
-  <h2>Pitch a coin.<br><span class="q">Holders hatch it.</span></h2>
-  <div class="cta-r">
-    <a class="btn btn-heat" href="#composer">Open the composer</a>
-    <a class="btn btn-ghost" id="ctaPump" href="#" aria-disabled="true">$INCUBATOR on pump.fun</a>
-  </div>
-</section>
 </main>
 
 <footer class="foot">
-  <div class="foot-brand">
-    <a class="brand" href="#top"><img src="art/mark.svg" alt="" width="28" height="28"><span>incubator</span></a>
-    <p>Pitch a coin. Holders hatch it.</p>
+  <div class="wrap foot-in">
+    <span class="brand sm"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 19A8 8 0 0 1 24 19Z"/><rect x="5" y="21.5" width="22" height="3" rx="1.5"/></svg>Incubator</span>
+    <nav class="foot-links" aria-label="Elsewhere"><a id="lX" href="#" target="_blank" rel="noopener" hidden>X</a><a id="lTg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><a id="lPump" href="#" target="_blank" rel="noopener" hidden>pump.fun</a><a id="lDex" href="#" target="_blank" rel="noopener" hidden>Chart</a></nav>
+    <span class="soft">Memecoins are risky. Nothing here is financial advice.</span>
   </div>
-  <div class="foot-col"><p class="lbl">Site</p><a href="#board">Board</a><a href="#follow">How a pitch hatches</a><a href="#hatchery">Hatchery</a><a href="#fees">Fees</a></div>
-  <div class="foot-col"><p class="lbl">Links</p><a id="lPump" href="#" aria-disabled="true">pump.fun</a><a id="lDex" href="#" aria-disabled="true">DEX chart</a><a id="lX" href="#" aria-disabled="true">X</a><a id="lTg" href="#" aria-disabled="true">Telegram</a></div>
-  <div class="foot-col"><p class="lbl">Engine</p><p class="eng" id="engLine">Waiting for the contract address.</p></div>
-  <p class="foot-fine">$INCUBATOR is a memecoin, not an investment, a share or a promise of return. Hatchlings are new pump.fun coins and can go to zero.</p>
 </footer>
 
 <div class="modal" id="wmodal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wTitle">
-    <div class="modal-head"><h3 id="wTitle">Connect a wallet</h3><button class="x" id="wClose" type="button" aria-label="Close">×</button></div>
-    <p class="muted">You sign one message to prove the wallet is yours. No transaction, no fee, nothing leaves your wallet.</p>
-    <div id="wlist" class="wlist"></div>
-    <p class="form-msg" id="wMsg" role="status"></p>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="sheet-h"><h3 id="wTitle">Connect a wallet</h3><button class="mini" id="wClose" type="button">Close</button></div>
+    <p class="soft">You sign a message to prove the wallet is yours. No transaction, no approval.</p>
+    <div class="wlist" id="wlist"></div>
+    <p class="form-msg" id="wMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="config.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Incubator">
-<defs><radialGradient id="g" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".45" stop-color="#FFA53A"/><stop offset="1" stop-color="#C9480C"/></radialGradient></defs>
-<rect width="64" height="64" rx="16" fill="#15120F"/>
-<path d="M32 10c-9.5 0-17 15.5-17 28.5C15 48.5 22.6 55 32 55s17-6.5 17-16.5C49 25.5 41.5 10 32 10Z" fill="url(#g)"/>
-<path d="M15.6 33.5l5.2-3.6 4.4 4 4.6-4.6 4.4 4.2 4.8-4.4 4.4 3.8 5.2-3" fill="none" stroke="#15120F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Incubator"><rect width="32" height="32" rx="8" fill="#0E0E10"/><path d="M8 19A8 8 0 0 1 24 19Z" fill="#F6F6F3"/><rect x="5" y="21.5" width="22" height="3" rx="1.5" fill="#F6F6F3"/></svg>
