@@ -182,6 +182,18 @@ const card = $("#card");
 ["dragleave", "drop"].forEach((ev) => $("#stage").addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop" || !$("#stage").contains(e.relatedTarget)) card.classList.remove("drag"); }));
 $("#stage").addEventListener("drop", (e) => useFile(e.dataTransfer?.files?.[0]));
 
+/* share links: /p/:id on the engine unfurls as the pitch's own card, then lands on the board */
+const shareUrl = (id) => `${API || location.origin}/p/${id}`;
+const xIntent = (i) => `https://x.com/intent/post?text=${encodeURIComponent(`Back ${i.name} ($${i.ticker}) on $${SYMBOL}. The most-backed pitch launches on pump.fun.`)}&url=${encodeURIComponent(shareUrl(i.id))}`;
+function showShare(i) {
+  const box = $("#fShare");
+  box.innerHTML = `<a class="btn ink sm" href="${esc(xIntent(i))}" target="_blank" rel="noopener">Post on X</a><button class="btn line sm" type="button" data-copy="${esc(shareUrl(i.id))}">Copy link</button>`;
+  box.hidden = false;
+}
+document.addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-copy]"); if (!c) return;
+  try { await navigator.clipboard.writeText(c.dataset.copy); toast("Link copied"); } catch { toast(c.dataset.copy); }
+});
 function msg(text, kind = "") { const m = $("#fMsg"); m.textContent = text; m.className = `form-msg ${kind}`; }
 
 function submitState() {
@@ -214,8 +226,9 @@ $("#pitch").addEventListener("submit", async (e) => {
   if (!body.pitch) return msg("Write the one line.", "err"), F.pitch.focus();
   const b = $("#submit"); b.disabled = true; b.textContent = "Sending…"; msg("");
   try {
-    await api("/api/ideas", { method: "POST", body: JSON.stringify(body), timeout: 30000 });
-    msg(`$${body.ticker} is on the board.`, "ok");
+    const made = await api("/api/ideas", { method: "POST", body: JSON.stringify(body), timeout: 30000 });
+    msg(`$${body.ticker} is on the board. Post it so holders back it.`, "ok");
+    if (made?.idea?.id) showShare(made.idea);
     [F.name, F.ticker, F.pitch, F.x, F.site].forEach((el) => (el.value = ""));
     clearImage();
     await Promise.all([load(), loadMe()]);
@@ -317,6 +330,18 @@ function tick() {
 setInterval(tick, 1000);
 
 /* ---------------- board ---------------- */
+/* arriving from a share link (?p=ID): pick that pitch out on the board, once */
+const focusId = new URLSearchParams(location.search).get("p");
+let focusDone = !focusId;
+function focusShared() {
+  if (focusDone || !S) return;
+  const card = document.querySelector(`.pitch-card[data-id="${CSS.escape(focusId)}"]`);
+  focusDone = true;
+  if (!card) return;
+  card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  const name = card.querySelector(".pc-top b")?.textContent;
+  if (name) setTimeout(() => toast(`Back ${name} before the round closes.`), 600);
+}
 function renderBoard() {
   const ideas = ranked();
   const list = $("#boardList");
@@ -328,16 +353,17 @@ function renderBoard() {
     list.innerHTML = ideas.map((i, k) => {
       const mine = me?.vote === i.id;
       const x = safeUrl(i.x), site = safeUrl(i.site);
-      return `<article class="pitch-card${k === 0 && i.weight ? " lead" : ""}">
+      return `<article class="pitch-card${k === 0 && i.weight ? " lead" : ""}${+focusId === i.id ? " focus" : ""}" data-id="${i.id}">
         <span class="th">${thumb(i)}</span>
         <div class="pc-body">
           <div class="pc-top"><b>${esc(i.name)}</b><small>$${esc(i.ticker)}</small></div>
           <p class="pc-pitch">${esc(i.pitch)}</p>
-          <div class="pc-foot"><span><span class="w">${big(i.weight ?? 0)}</span> backing · ${i.votes} wallet${i.votes === 1 ? "" : "s"}${x ? ` · <a href="${esc(x)}" target="_blank" rel="noopener">X</a>` : ""}${site ? ` · <a href="${esc(site)}" target="_blank" rel="noopener">Site</a>` : ""}</span>
+          <div class="pc-foot"><span><span class="w">${big(i.weight ?? 0)}</span> backing · ${i.votes} wallet${i.votes === 1 ? "" : "s"}${x ? ` · <a href="${esc(x)}" target="_blank" rel="noopener">X</a>` : ""}${site ? ` · <a href="${esc(site)}" target="_blank" rel="noopener">Site</a>` : ""} · <a href="${esc(xIntent(i))}" target="_blank" rel="noopener">Share</a></span>
           <button class="mini${mine ? " on" : ""}" type="button" data-vote="${i.id}" ${me && !canVote ? "disabled" : ""}>${mine ? "Backing" : "Back"}</button></div>
         </div></article>`;
     }).join("");
   }
+  setTimeout(focusShared, 300);
   const h = S.hatches || [];
   $("#hatched").innerHTML = h.length
     ? h.map((x) => `<a class="hatch" href="${esc(safeUrl(x.pump) || "#")}" target="_blank" rel="noopener"><span class="th">${thumb(x)}</span><span><b>$${esc(x.ticker)}</b><small>Round ${x.round} · ${short(x.by)}</small></span><span class="mini">pump.fun</span></a>`).join("")

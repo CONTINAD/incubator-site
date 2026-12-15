@@ -442,3 +442,6 @@ button { cursor: pointer; }
 .top-list li.ex-row { position: relative; }
 .top-list li.won { background: var(--accent-soft); margin: 0 -8px; padding: 6px 8px; border-radius: 10px; }
 .won-tag { position: absolute; right: 8px; top: -9px; font: 600 10.5px var(--sans); font-style: normal; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 999px; }
+.f-share { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.f-share[hidden] { display: none; }
+.pitch-card.focus { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--accent-soft), var(--shadow-card); }
