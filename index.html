@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=8">
 <script src="config.js"></script>
 </head>
 <body>
@@ -151,12 +151,13 @@
         <li><button type="button" data-step="3"><span class="mono">04</span><b>Launch</b><span>The winner goes live on pump.fun from the launch wallet. Its creator fees flow back to holders.</span><i class="prog"></i></button></li>
       </ol>
       <div class="story-stage" id="storyStage" aria-hidden="true">
-        <div class="ss-clock"><span class="mono" id="ssClock">06:42</span><span id="ssLabel">Round open</span></div>
-        <div class="ss-board">
-          <div class="ss-row ghost"><i></i><span></span><em></em></div>
-          <div class="ss-row you" id="ssYou"><i class="ss-img" id="ssImg"></i><span><b id="ssName">Your coin</b><small class="mono" id="ssTick">$TICKER</small></span><em class="ss-meter"><i id="ssMeter"></i><s></s></em></div>
-          <div class="ss-row ghost"><i></i><span></span><em></em></div>
-          <div class="ss-row ghost"><i></i><span></span><em></em></div>
+        <div class="ss-head"><div class="ss-clock"><span class="mono" id="ssClock">10:00</span><span id="ssLabel">Round open</span></div><em class="ex-tag">Example</em></div>
+        <div class="ss-board" id="ssBoard">
+          <div class="ss-row you" id="ssYou" data-k="you"><i class="ss-img" id="ssImg"></i><span><b id="ssName">Your coin</b><small class="mono" id="ssTick">$TICKER</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
+          <div class="ss-row" data-k="a"><i class="ss-img" data-art="TOAST"></i><span><b>Toast Club</b><small class="mono">$TOAST</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
+          <div class="ss-row" data-k="b"><i class="ss-img" data-art="SHIFT"></i><span><b>Night Shift</b><small class="mono">$SHIFT</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
+          <div class="ss-row" data-k="c"><i class="ss-img" data-art="PMOON"></i><span><b>Pocket Moon</b><small class="mono">$PMOON</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
+          <i class="ss-scan"></i>
         </div>
         <div class="ss-foot" id="ssFoot">
           <span class="ss-badge" id="ssBadge">On the board</span>
@@ -252,6 +253,6 @@
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/app.js?v=7"></script>
+<script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

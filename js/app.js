@@ -448,28 +448,65 @@ $("#wClose").addEventListener("click", () => ($("#wmodal").hidden = true));
 $("#wmodal").addEventListener("click", (e) => { if (e.target.id === "wmodal") $("#wmodal").hidden = true; });
 addEventListener("keydown", (e) => { if (e.key === "Escape") $("#wmodal").hidden = true; });
 
-/* ---------------- one round, start to finish ---------------- */
+/* ---------------- one round, start to finish ----------------
+   An example round with your pitch in it: it lands on the board, holders back it past
+   quorum, the snapshot drops sold bags, and it launches. Bars only, no invented numbers. */
 const STEP_MS = 4200;
-const stage = $("#storyStage");
-let sIdx = 0, sT0 = 0, sPlaying = !reduce, sVisible = false, sPausedAt = 0;
+const stage = $("#storyStage"), board = $("#ssBoard");
+let sIdx = 0, sT0 = 0, sPlaying = !reduce, sVisible = false, lastDot = 0;
+const QUORUM = .62;
+$$("#ssBoard [data-art]").forEach((el) => { el.innerHTML = art(el.dataset.art); });
 function paintStoryCoin() {
   const ticker = cleanTicker(F.ticker.value);
   $("#ssName").textContent = F.name.value.trim() || "Your coin";
   $("#ssTick").textContent = `$${ticker || "TICKER"}`;
   const want = image ? `img:${image.url}` : `art:${ticker}`;
   const box = $("#ssImg");
-  if (box.dataset.k !== want) { box.innerHTML = image ? `<img src="${image.url}" alt="">` : art(ticker); box.dataset.k = want; }
+  if (box.dataset.k !== want) { box.innerHTML = image ? `<img src="${image.url}" alt="">` : art(ticker || "YOU"); box.dataset.k = want; }
+}
+const ease3 = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+function vals(i, p) {
+  if (i === 0) return { you: .05 * ease3(p * 2), a: .48, b: .34, c: .22 };
+  if (i === 1) { const k = ease3(p); return { you: .05 + .77 * k, a: .48 + .08 * k, b: .34 + .07 * k, c: .22 + .04 * k }; }
+  if (i === 2) { const k = ease3((p - .3) / .4); return { you: .82, a: .56 - .2 * k, b: .41, c: .26 }; }
+  return { you: .82, a: .36, b: .41, c: .26 };
+}
+function tags(i, p) {
+  return {
+    you: ["New", p > .7 ? "Over quorum" : "", "Winner", "Live"][i],
+    a: i === 2 && p > .5 ? "Sold bags dropped" : "",
+    b: "", c: "",
+  };
+}
+function paintBoard(i, p) {
+  const v = vals(i, p), t = tags(i, p), rowH = $("#ssYou").offsetHeight + 10;
+  const order = Object.keys(v).sort((x, y) => v[y] - v[x]);
+  $$("#ssBoard .ss-row").forEach((row) => {
+    const k = row.dataset.k;
+    row.style.top = `${order.indexOf(k) * rowH}px`;
+    row.querySelector(".ss-meter i").style.width = `${(v[k] * 100).toFixed(1)}%`;
+    const tag = row.querySelector(".ss-tag");
+    if (tag.textContent !== t[k]) tag.textContent = t[k];
+    tag.classList.toggle("on", !!t[k]);
+    row.classList.toggle("over", v[k] >= QUORUM);
+  });
+}
+function backerDot() { // a wallet backs your pitch
+  const you = $("#ssYou"), m = you.querySelector(".ss-meter i");
+  const b = board.getBoundingClientRect(), r = m.getBoundingClientRect();
+  const d = document.createElement("i"); d.className = "ss-dot"; board.appendChild(d);
+  const x0 = b.width + 10, y0 = 20 + Math.random() * (b.height - 40);
+  const x1 = r.right - b.left - 4, y1 = r.top - b.top + 3;
+  d.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(${x1}px, ${y1}px) scale(.6)`, opacity: .2 }], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)" }).onfinish = () => d.remove();
 }
 function setStep(i) {
   sIdx = i;
   stage.dataset.s = i;
   $$("#steps li").forEach((li, k) => { li.classList.toggle("on", k === i); li.style.setProperty("--p", k < i ? "100%" : "0%"); });
   const tick = $("#ssTick").textContent;
-  $("#ssBadge").textContent = ["On the board", "Being backed", `Winner: ${tick}`, "Live on pump.fun"][i];
-  $("#ssLabel").textContent = ["Round open", "Holders backing", "Snapshot taken at zero", "Launched"][i];
-  $("#ssMeter").style.width = ["10%", "76%", "76%", "76%"][i];
-  $("#ssYou").style.transform = i === 0 ? "none" : "translateY(calc(-100% - 10px))";
-  $(".ss-row.ghost").style.transform = i === 0 ? "none" : "translateY(calc(100% + 10px))";
+  $("#ssBadge").textContent = ["Your pitch is on the board", "Holders backing", `Winner: ${tick}`, "Live on pump.fun"][i];
+  $("#ssLabel").textContent = ["Round open", "Holders backing", "Snapshot at zero", "Launched"][i];
+  paintBoard(i, sPlaying ? 0 : 1);
 }
 function storyFrame(t) {
   requestAnimationFrame(storyFrame);
@@ -481,15 +518,19 @@ function storyFrame(t) {
   const mins = S?.rules?.roundMinutes ?? 10, total = mins * 60_000;
   const left = sIdx < 2 ? total * (1 - (sIdx + p) / 2) : 0;
   $("#ssClock").textContent = mmss(left);
+  paintBoard(sIdx, p);
+  if (sIdx === 1 && p < .85 && t - lastDot > 170) { lastDot = t; backerDot(); }
 }
 $$("#steps button").forEach((b) => b.addEventListener("click", () => { sT0 = 0; setStep(+b.dataset.step); if (!sPlaying) { const mins = S?.rules?.roundMinutes ?? 10; $("#ssClock").textContent = mmss(+b.dataset.step < 2 ? mins * 60_000 * (1 - +b.dataset.step / 2) : 0); } }));
 $("#storyBtn").addEventListener("click", () => {
   sPlaying = !sPlaying; sT0 = 0;
   $("#storyBtn").textContent = sPlaying ? "Pause" : "Play";
   $("#storyBtn").setAttribute("aria-pressed", String(!sPlaying));
+  if (!sPlaying) paintBoard(sIdx, 1);
 });
 if (!sPlaying) $("#storyBtn").textContent = "Play";
 new IntersectionObserver(([e]) => { sVisible = e.isIntersecting; sT0 = 0; }, { threshold: 0.35 }).observe(stage);
+new ResizeObserver(() => paintBoard(sIdx, sPlaying ? 0 : 1)).observe(board);
 setStep(0);
 $("#ssClock").textContent = "10:00";
 requestAnimationFrame(storyFrame);
