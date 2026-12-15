@@ -1,10 +1,14 @@
-/* $INCUBATOR front end. Everything shown comes from /api/state. No demo data. */
+/* $INCUBATOR front end. Every number comes from /api/state. No demo data:
+   before the contract address is set, every list shows its empty state. */
+import { hatchlingSvg } from "./hatchling.js";
+import { candle } from "./candle.js";
+
 const API = (window.INCUBATOR_API || "").replace(/\/$/, "");
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const short = (w) => (w ? `${w.slice(0, 4)}…${w.slice(-4)}` : "");
-const fmt = (n, d = 0) => (n == null || !isFinite(n) ? "0" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const short = (w) => (w && w.length > 10 ? `${w.slice(0, 4)}…${w.slice(-4)}` : w || "");
+const fmt = (n, d = 0) => (n == null || !isFinite(n) ? "0" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d }));
 const fmtBig = (n) => {
   if (n == null || !isFinite(n)) return "0";
   if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B";
@@ -14,10 +18,12 @@ const fmtBig = (n) => {
 };
 const sol = (n) => (n ? (n < 1 ? Number(n).toFixed(3) : fmt(n, 2)) : "0");
 const httpsOnly = (u) => (typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null);
+const pad = (n) => String(n).padStart(2, "0");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let S = null;            // last state
-let offset = 0;          // server clock minus local clock (ms)
-let session = null;      // { token, wallet }
+let S = null;          // last /api/state
+let offset = 0;        // server clock minus local clock (ms)
+let session = null;    // { token, wallet, expiresAt }
 let me = null;
 let lastHatchSeen = null;
 
@@ -42,7 +48,6 @@ async function api(path, opts = {}) {
   return body;
 }
 
-/* ---------------- toast ---------------- */
 let toastT;
 function toast(msg) {
   const t = $("#toast");
@@ -50,235 +55,313 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3800);
 }
 
-/* ---------------- giant wordmark fit ---------------- */
-function fitWord() {
-  const span = $("#word"), hero = $(".hero");
-  span.style.fontSize = "100px";
-  const r = document.createRange(); r.selectNodeContents(span);
-  const w = r.getBoundingClientRect().width;
-  const target = hero.clientWidth * (innerWidth < 900 ? 0.94 : 0.965);
-  const fs = Math.min(100 * target / w, 420);
-  span.style.fontSize = fs + "px";
-  hero.style.setProperty("--word-pad", Math.round(fs * 0.66) + "px");
+/* ---------------- hatchling logos (same code the engine renders) ---------------- */
+const mctx = document.createElement("canvas").getContext("2d");
+function measure(text, size) {
+  mctx.font = `700 ${size}px "Instrument Sans"`;
+  const m = mctx.measureText(text);
+  const ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0);
+  return ink > 0 ? ink : m.width;
+}
+const logo = (ticker, id) => hatchlingSvg(ticker, { measure, id });
+
+/* ---------------- the chamber ---------------- */
+const chamber = $("#chamber");
+const inside = $("#chInside");
+const egg = candle($("#candle"), $("#eggSlot"));
+if (!egg) chamber.classList.add("no-gl");
+
+function leader() {
+  const now = Date.now() + offset;
+  const lh = S?.lastHatch;
+  if (lh && now - new Date(lh.at).getTime() < 75000) return { kind: "hatched", t: lh.ticker };
+  if (S?.live && S.ideas?.length) return { kind: "lead", t: S.ideas[0].ticker };
+  const typed = cleanTicker($("#fTicker").value);
+  if (typed.length >= 2) return { kind: "typed", t: typed };
+  return { kind: "none", t: "" };
+}
+function paintInside() {
+  const l = leader();
+  egg?.setText(l.t);
+  inside.innerHTML =
+    l.kind === "hatched" ? `Hatched <b>$${esc(l.t)}</b> · now on pump.fun`
+    : l.kind === "lead" ? `Inside: <b>$${esc(l.t)}</b> · leading this round`
+    : l.kind === "typed" ? `Candling <b>$${esc(l.t)}</b> · your draft, not on the board`
+    : `Empty shell · type a ticker to candle it`;
 }
 
-/* ---------------- egg ---------------- */
-const egg = $("#egg");
-let eggStage = 0;
-function setEgg(n) {
-  if (n === eggStage) return;
-  eggStage = n;
-  $$(".egg .st").forEach((im) => im.classList.toggle("on", +im.dataset.st === n));
-}
-function wobble(strong) {
-  egg.classList.remove("wob", "wob2"); void egg.offsetWidth;
-  egg.classList.add(strong ? "wob2" : "wob");
-}
-function flakes(count = 9) {
-  const box = $("#flakes");
-  const w = box.clientWidth, h = box.clientHeight;
-  for (let i = 0; i < count; i++) {
-    const f = document.createElement("i");
-    const x0 = w * (0.42 + Math.random() * 0.16), y0 = h * (0.34 + Math.random() * 0.12);
-    f.style.left = x0 + "px"; f.style.top = y0 + "px";
-    box.appendChild(f);
-    const dx = (Math.random() - 0.5) * w * 0.7, up = h * (0.12 + Math.random() * 0.18);
-    const T = 0.9 + Math.random() * 0.5;
-    const spin = (Math.random() - 0.5) * 720, sc = 0.6 + Math.random() * 0.8, t0 = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / (T * 1000));
-      const y = -up * 4 * p * (1 - p) + h * 0.22 * p * p;   // up, then down
-      f.style.transform = `translate(${dx * p}px,${y}px) rotate(${spin * p}deg) scale(${sc})`;
-      f.style.opacity = p > 0.75 ? String((1 - p) * 4) : "1";
-      if (p < 1) requestAnimationFrame(step); else f.remove();
-    };
-    requestAnimationFrame(step);
-  }
-}
-egg.addEventListener("click", () => {
-  wobble(true);
-  flakes(eggStage >= 1 ? 8 : 4);
-});
-
-/* ---------------- clock + stage ---------------- */
+/* ---------------- clock ---------------- */
 function tick() {
   const r = S?.round;
   const now = Date.now() + offset;
-  let left, total;
-  if (S?.live && r) {
-    total = (r.minutes || 10) * 60000;
-    left = Math.max(0, new Date(r.endsAt).getTime() - now);
-  } else {
-    total = (S?.rules?.roundMinutes || 10) * 60000;
-    left = total;
-  }
-  const mm = Math.floor(left / 60000), ss = Math.floor((left % 60000) / 1000);
-  $("#mm").textContent = String(mm).padStart(2, "0");
-  $("#ss").textContent = String(ss).padStart(2, "0");
-  $("#footClock").textContent = `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-  const p = S?.live && r ? 1 - left / total : 0;
+  const live = !!(S?.live && r);
+  const total = (live ? r.minutes : S?.rules?.roundMinutes || 10) * 60000;
+  const left = live ? Math.max(0, new Date(r.endsAt).getTime() - now) : total;
+  $("#mm").textContent = pad(Math.floor(left / 60000));
+  $("#ss").textContent = pad(Math.floor((left % 60000) / 1000));
+  const p = live ? 1 - left / total : 0;
   $("#barFill").style.width = (p * 100).toFixed(2) + "%";
-
-  // the egg follows the clock; it shows the hatch for the first minute after a launch
-  const lh = S?.lastHatch;
-  const justHatched = lh && now - new Date(lh.at).getTime() < 75000;
-  if (justHatched) setEgg(3);
-  else if (!S?.live || !r) setEgg(0);
-  else if (r.status !== "open") setEgg(2);
-  else setEgg(p < 0.55 ? 0 : p < 0.86 ? 1 : 2);
-
-  const tag = $("#hatchTag");
-  if (justHatched) { tag.hidden = false; $("#hatchTicker").textContent = "$" + lh.ticker; }
-  else tag.hidden = true;
-
-  // nervous egg near zero
-  if (S?.live && r && r.status === "open" && left < 60000 && left > 0 && Math.floor(now / 1000) % (left < 15000 ? 2 : 5) === 0 && !tick.lastWob?.[Math.floor(now / 1000)]) {
-    tick.lastWob = { [Math.floor(now / 1000)]: 1 };
-    wobble(left < 15000);
-  }
+  egg?.setProgress(p, { live });
 }
 setInterval(tick, 250);
-// idle wobble so people see it's alive and tappable
-setInterval(() => { if (!document.hidden && (!S?.live)) wobble(false); }, 6500);
 
 /* ---------------- render ---------------- */
 function render(s) {
   const prev = S; S = s;
   const live = !!s.live;
   const rules = s.rules || {};
-  const mins = rules.roundMinutes || 10;
-  $("#minsH").textContent = mins;
-  const share = Math.round((rules.holderShareBps ?? 7000) / 100) + "%";
-  $("#shareH").textContent = share; $("#shareF").textContent = share;
-
-  // status pill
-  const dot = $("#liveDot");
-  dot.classList.toggle("live", live && s.engine?.status === "live");
-  $("#liveText").textContent = !live ? "Opens at launch"
-    : s.engine?.status === "live" ? `Round ${s.round?.id ?? ""} is live`
-    : s.engine?.status === "dry_run" ? "Live, launches switched off" : "Paused";
-
-  // CA
-  const ca = s.token?.mint;
-  $("#caText").textContent = ca ? short(ca) : "soon";
-  $("#ca").disabled = !ca;
-  $("#ca").title = ca ? "Copy contract address" : "";
-
-  // round card
-  $("#roundLbl").textContent = live && s.round ? `Round ${s.round.id}` : "Round 1";
-  $("#roundState").textContent = !live ? "starts when $INCUBATOR launches"
-    : !s.round ? "starting"
-    : s.round.status === "open" ? "hatches in" : s.round.status === "closing" ? "counting votes" : "hatching";
-
-  const ideas = (s.ideas || []).slice();
-  const maxW = Math.max(1, ...ideas.map((i) => i.weight || 0));
-  const totalW = ideas.reduce((a, i) => a + (i.weight || 0), 0);
-  const top = ideas.slice(0, 3);
-  $("#topVotes").innerHTML = top.map((i, n) => voteRow(i, n, totalW)).join("");
-  $("#topEmpty").hidden = top.length > 0;
-  $("#topEmpty").textContent = live
-    ? "No pitches yet this round. Yours could be the first."
-    : "No pitches yet. The first one goes up the minute the nest opens.";
-
-  // last hatched
-  const lh = s.lastHatch;
-  $("#lastRow").innerHTML = lh
-    ? `<img src="${esc(API + lh.logo)}" alt="" width="36" height="36"><span><a href="${esc(httpsOnly(lh.pump) || "#")}" target="_blank" rel="noopener">$${esc(lh.ticker)}</a> · ${esc(lh.name)}<br><span class="muted">Round ${esc(lh.round)} · pitched by ${esc(short(lh.by))}</span></span>`
-    : `<span class="muted">Nothing hatched yet.</span>`;
-
-  // full board
-  $("#board").innerHTML = ideas.map((i, n) => boardRow(i, n, maxW, totalW, s.round)).join("");
-  $("#board").hidden = ideas.length === 0;
-  $("#boardEmpty").hidden = ideas.length > 0;
-
-  // hatched grid
-  const hs = s.hatches || [];
-  $("#hgrid").innerHTML = hs.map((h) => `
-    <a class="hcard" href="${esc(httpsOnly(h.pump) || "#")}" target="_blank" rel="noopener">
-      <img src="${esc(API + h.logo)}" alt="$${esc(h.ticker)} logo" width="300" height="300" loading="lazy">
-      <b>$${esc(h.ticker)}</b>
-      <span>${esc(h.name)} · round ${esc(h.round)}</span>
-      <span>pitched by ${esc(short(h.by))}</span>
-    </a>`).join("");
-  $("#hgrid").hidden = hs.length === 0;
-  $("#hempty").hidden = hs.length > 0;
-  const RL = { hatched: "hatched", no_quorum: "no quorum", no_ideas: "no pitches", waiting_gas: "waiting for gas", launch_failed: "launch failed", dry_run: "won, launches off", daily_cap: "won, daily cap reached" };
-  $("#roundsLog").innerHTML = (s.rounds || []).map((r) =>
-    `<li>Round <b>${esc(r.id)}</b> · ${r.ticker ? `<b>$${esc(r.ticker)}</b> ` : ""}${esc(RL[r.result] || "nothing hatched")}${r.hidden ? ` · ${esc(r.hidden)} hidden by mods` : ""}</li>`).join("");
-
-  // stats
-  const st = s.stats || {};
-  const dash = (v) => (live ? v : "–");
-  $("#sClaimed").textContent = dash(sol(st.claimedSol));
-  $("#sPaid").textContent = dash(sol(st.paidSol));
-  $("#sPayees").textContent = dash(fmt(st.payees));
-  $("#sHatched").textContent = dash(fmt(st.hatched));
-
-  // rules
+  const mins = s.round?.minutes || rules.roundMinutes || 10;
+  $$("[data-mins]").forEach((el) => (el.textContent = mins));
+  const share = Math.round((rules.holderShareBps ?? 7000) / 100);
+  $$("[data-share]").forEach((el) => (el.textContent = share + "%"));
+  $$("[data-fund]").forEach((el) => (el.textContent = Math.round((rules.launchFundBps ?? 3000) / 100) + "%"));
+  $$(".sp-a").forEach((el) => (el.style.flex = share));
+  $$(".sp-b").forEach((el) => (el.style.flex = 100 - share));
   $$("[data-r]").forEach((el) => {
     const k = el.dataset.r, v = rules[k];
     if (v == null) return;
     el.textContent = /Hold$/.test(k) ? fmtBig(v) : v;
   });
-  $("#pitchRule").textContent = rules.submitMinHold
-    ? `Hold ${fmtBig(rules.submitMinHold)} $INCUBATOR to pitch. One pitch per wallet per ${(rules.submitCooldownMinutes || 60) === 60 ? "hour" : (rules.submitCooldownMinutes + " minutes")}.`
-    : "Hold $INCUBATOR to pitch. One pitch per wallet per hour.";
 
-  // links
+  // status
+  const st = s.engine?.status;
+  const isLive = live && st === "live";
+  $("#liveDot").classList.toggle("live", isLive);
+  $("#chDot").classList.toggle("live", isLive);
+  const rid = s.round?.id;
+  $("#liveText").textContent = !live ? "Round 1 opens at launch"
+    : st === "live" ? `Round ${rid ?? ""} is live` : st === "dry_run" ? "Live, launches switched off" : "Paused";
+  $("#chRound").textContent = live && rid ? `Round ${rid}` : "Round 1";
+  $("#chState").textContent = !live ? "Opens at launch"
+    : !s.round ? "Starting" : s.round.status === "open" ? "Live" : s.round.status === "closing" ? "Counting" : "Hatching";
+  $("#clockNote").innerHTML = !live
+    ? `Round 1 starts the minute $INCUBATOR launches. Each round runs ${mins} minutes.`
+    : !s.round ? "The next round is starting."
+    : s.round.status === "open" ? `until Round ${rid} hatches. The top pitch launches at zero.`
+    : s.round.status === "closing" ? "Snapshot taken. Counting the backing." : "Launching the winner on pump.fun.";
+
+  // CA
+  const ca = s.token?.mint;
+  $("#caText").textContent = ca ? short(ca) : "at launch";
+  $("#ca").disabled = !ca;
+
+  // chamber top 3
+  const ideas = (s.ideas || []).slice();
+  const totalW = ideas.reduce((a, i) => a + (i.weight || 0), 0);
+  const maxW = Math.max(1, ...ideas.map((i) => i.weight || 0));
+  const top = ideas.slice(0, 3);
+  const rows = top.map((i, n) => {
+    const pct = totalW > 0 ? (i.weight || 0) / totalW : 0;
+    const mine = me?.vote === i.id;
+    return `<li class="t3"><span class="t3-n">${pad(n + 1)}</span><span class="t3-tk"><b>$${esc(i.ticker)}</b><span>${esc(i.name)}</span></span>
+      <span class="t3-pct">${i.weight != null ? (pct * 100).toFixed(0) + "%" : "–"}</span>
+      <button class="vb${mine ? " mine" : ""}" type="button" data-vote="${esc(i.id)}">${mine ? "Backed" : "Back"}</button></li>`;
+  });
+  for (let n = top.length; n < 3; n++) {
+    rows.push(`<li class="t3 ghost"><span class="t3-n">${pad(n + 1)}</span><span class="t3-tk"><span>${live ? "Open slot. Pitch to fill it." : n ? "Open slot" : "Top pitches show here once Round 1 opens"}</span></span><span class="t3-pct">–</span><span></span></li>`);
+  }
+  $("#top3").innerHTML = rows.join("");
+
+  // full board
+  $("#boardList").innerHTML = ideas.map((i, n) => boardRow(i, n, maxW, totalW)).join("");
+  $("#boardList").hidden = !ideas.length;
+  $("#boardEmpty").hidden = !!ideas.length;
+  $(".board-cols").hidden = !ideas.length;
+  $("#boardEmptyTxt").textContent = live
+    ? "No pitches this round yet. The first one shows up here the second it's sent."
+    : "Round 1 opens when $INCUBATOR launches. Pitches show up here the second they're sent.";
+
+  // round log (results + mod hides)
+  const RL = { hatched: "hatched", no_quorum: "no quorum", no_ideas: "no pitches", waiting_gas: "waiting for gas", launch_failed: "launch failed", dry_run: "won, launches off", daily_cap: "won, daily cap" };
+  const rl = s.rounds || [];
+  $("#roundsLog").innerHTML = rl.map((r) => `<li><b>Round ${esc(r.id)}</b><span>${r.ticker ? `$${esc(r.ticker)} ` : ""}${esc(RL[r.result] || "nothing hatched")}${r.hidden ? ` · ${esc(r.hidden)} hidden by mods` : ""}</span></li>`).join("");
+  $("#logEmpty").hidden = rl.length > 0;
+
+  // hatchery
+  const hs = s.hatches || [];
+  $("#wall").innerHTML = hs.map((h) => `
+    <a class="hcard" href="${esc(httpsOnly(h.pump) || "#")}" target="_blank" rel="noopener">
+      <img src="${esc(API + h.logo)}" alt="$${esc(h.ticker)} logo" width="300" height="300" loading="lazy">
+      <b>$${esc(h.ticker)}</b>
+      <span>${esc(h.name)}</span>
+      <span>Round ${esc(h.round)} · by ${esc(short(h.by))}</span>
+      <span>${h.costSol != null ? `launch cost ${Number(h.costSol).toFixed(4)} SOL` : "launch cost not read"}</span>
+    </a>`).join("");
+  $("#wall").hidden = !hs.length;
+  $("#wallEmpty").hidden = !!hs.length;
+
+  // fees
+  const stt = s.stats || {};
+  const dash = (v) => (live ? v : "–");
+  $("#sClaimed").textContent = dash(sol(stt.claimedSol));
+  $("#sPaid").textContent = dash(sol(stt.paidSol));
+  $("#sPayees").textContent = dash(fmt(stt.payees));
+  $("#sHatched").textContent = dash(fmt(stt.hatched));
+  $("#statsNote").textContent = live
+    ? `${stt.roundsClosed ? fmt(stt.roundsClosed) + " rounds closed. " : ""}${stt.owedSol ? sol(stt.owedSol) + " SOL owed, paid out on the next runs." : "Numbers refresh every few seconds."}`
+    : "Counts start at launch. Until then there's nothing to count.";
+
+  // links + engine
   const L = s.links || {};
-  [["#lPump", L.pump], ["#lDex", L.dex], ["#lX", L.x], ["#lTg", L.telegram]].forEach(([id, u]) => {
+  [["#lPump", L.pump], ["#lDex", L.dex], ["#lX", L.x], ["#lTg", L.telegram], ["#ctaPump", L.pump]].forEach(([id, u]) => {
     const a = $(id), ok = httpsOnly(u);
     a.href = ok || "#"; a.setAttribute("aria-disabled", ok ? "false" : "true");
     if (ok) { a.target = "_blank"; a.rel = "noopener"; }
   });
+  $("#engLine").textContent = !live ? "Waiting for the contract address. Launches and payouts switch on after."
+    : `Engine ${st === "live" ? "running" : st === "dry_run" ? "running, launches off" : "paused"}. Launches ${s.engine?.launches ? "on" : "off"}, payouts ${s.engine?.payouts ? "on" : "off"}.`;
 
-  // form state
   formState();
+  composer();
 
   // a new hatch just landed
-  if (lh && prev && lastHatchSeen && lh.mint !== lastHatchSeen) { wobble(true); flakes(14); toast(`$${lh.ticker} just hatched on pump.fun`); }
+  const lh = s.lastHatch;
+  if (lh && prev && lastHatchSeen && lh.mint !== lastHatchSeen) { egg?.hatch(); toast(`$${lh.ticker} just hatched on pump.fun`); }
   if (lh) lastHatchSeen = lh.mint;
   tick();
 }
 
-function voteRow(i, n, totalW) {
-  const pct = totalW > 0 ? (i.weight || 0) / totalW : 0;
-  const mine = me?.vote === i.id;
-  return `<li class="vrow">
-    <span class="fill" style="width:${(pct * 100).toFixed(1)}%"></span>
-    <span class="vrank">${n + 1}</span>
-    <span class="vname"><b>$${esc(i.ticker)}</b><span>${esc(i.name)}${i.weight != null ? ` · ${(pct * 100).toFixed(0)}%` : ""}</span></span>
-    <button class="vbtn${mine ? " mine" : ""}" type="button" data-vote="${esc(i.id)}">${mine ? "Backed" : "Back"}</button>
-  </li>`;
-}
-function boardRow(i, n, maxW, totalW, round) {
+function boardRow(i, n, maxW, totalW) {
   const mine = me?.vote === i.id;
   const x = httpsOnly(i.x);
   const pct = totalW > 0 ? (i.weight || 0) / totalW : 0;
   return `<div class="brow" role="listitem">
-    <span class="b-rank">${String(n + 1).padStart(2, "0")}</span>
-    <span class="b-tk">$${esc(i.ticker)}</span>
-    <div class="b-mid"><b>${esc(i.name)}</b><p>${esc(i.pitch)}</p>
-      <small>pitched by ${esc(short(i.by))}${x ? ` · <a href="${esc(x)}" target="_blank" rel="noopener">X</a>` : ""}</small></div>
-    <div class="b-w">${i.weight != null ? fmtBig(i.weight) : "–"} <small>${fmt(i.votes)} backer${i.votes === 1 ? "" : "s"} · ${(pct * 100).toFixed(1)}%</small>
-      <div class="b-wbar"><i style="width:${((i.weight || 0) / maxW * 100).toFixed(1)}%"></i></div></div>
-    <div class="b-act"><button class="vbtn${mine ? " mine" : ""}" type="button" data-vote="${esc(i.id)}">${mine ? "Backed" : "Back this"}</button></div>
+    <span class="b-rank">${pad(n + 1)}</span>
+    <div class="b-mid"><span class="b-logo">${logo(i.ticker, "b" + i.id)}</span>
+      <div><p class="b-t">$${esc(i.ticker)}<span>${esc(i.name)}</span></p><p>${esc(i.pitch)}</p>
+      <small>by ${esc(short(i.by))}${x ? ` · <a href="${esc(x)}" target="_blank" rel="noopener">X post</a>` : ""} · ${i.roundsLeft != null ? esc(i.roundsLeft) + " rounds left" : ""}</small></div></div>
+    <div class="b-w">${i.weight != null ? fmtBig(i.weight) : "–"}<small>${fmt(i.votes)} backer${i.votes === 1 ? "" : "s"} · ${(pct * 100).toFixed(1)}%</small>
+      <div class="b-bar"><i style="width:${(((i.weight || 0) / maxW) * 100).toFixed(1)}%"></i></div></div>
+    <button class="vb${mine ? " mine" : ""}" type="button" data-vote="${esc(i.id)}">${mine ? "Backed" : "Back this"}</button>
   </div>`;
 }
+
+/* empty hatchery slots */
+const EGG_OUTLINE = `<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 3C16 3 5 27 5 48c0 16 11 29 25 29s25-13 25-29C55 27 44 3 30 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4" opacity=".45"/></svg>`;
+$("#wallEmpty").innerHTML = Array.from({ length: 6 }, (_, k) => `
+  <div class="slot${k ? "" : " first"}"><div class="slot-egg">${EGG_OUTLINE}</div><b>#${String(k + 1).padStart(3, "0")}</b><span>${k ? "Empty" : "Round 1's winner"}</span></div>`).join("");
 
 /* ---------------- state loop ---------------- */
 let failing = 0;
 async function load() {
   try {
-    const s = await api("/api/state");
+    render(await api("/api/state"));
     failing = 0;
-    render(s);
-  } catch (e) {
+  } catch {
     failing++;
     if (!S) render({ live: false, rules: {}, ideas: [], hatches: [], rounds: [], stats: {}, links: {}, engine: { status: "waiting_for_ca" } });
   }
   setTimeout(load, S?.live ? 5000 : Math.min(30000, 10000 + failing * 5000));
 }
+
+/* ---------------- composer ---------------- */
+const cleanTicker = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+const slot = (t) => `<span class="var">${esc(t)}</span>`;
+let lastLogo = null;
+function composer() {
+  const ticker = cleanTicker($("#fTicker").value);
+  const name = $("#fName").value.trim();
+  const pitch = $("#fPitch").value.trim();
+  if (ticker !== lastLogo) {
+    lastLogo = ticker;
+    $("#cLogo").innerHTML = logo(ticker, "c");
+    $("#pLogo").innerHTML = logo(ticker, "p");
+    $("#sLogo").innerHTML = logo(ticker, "s");
+  }
+  const tk = ticker ? "$" + ticker : "$TICKER";
+  $("#pName").textContent = name || "Coin name";
+  $("#pName").classList.toggle("muted", !name);
+  $("#pTicker").textContent = tk;
+  const roundN = S?.live && S.round?.id ? S.round.id : 1;
+  $("#pDesc").innerHTML = `Hatched by $INCUBATOR holders, round ${slot(roundN)}. Pitched by ${me ? esc(short(me.wallet)) : slot("your wallet")}. ${pitch ? esc(pitch) : slot("your pitch")}`;
+  $("#pitchCount").textContent = `${[...pitch].length} / 140`;
+  $("#logoCap").textContent = ticker.length >= 2
+    ? `$${ticker}, drawn by the same code the engine uploads to pump.fun.`
+    : "Type a ticker. This is the logo the engine draws and uploads.";
+  const png = $("#savePng"), ok = /^[A-Z0-9]{2,10}$/.test(ticker);
+  png.href = ok ? `${API}/api/logo/${ticker}.png` : "#";
+  png.setAttribute("aria-disabled", ok ? "false" : "true");
+  // follow-one-pitch cards
+  $("#sTicker").textContent = tk;
+  $("#sName").textContent = name || "Coin name";
+  $("#sPitch").textContent = pitch || "Your one-line pitch.";
+  $("#sBack").textContent = "Back " + tk;
+  // the launch call, as the engine would send it
+  const str = (v, ph) => (v ? `<span class="s">"${esc(v)}"</span>` : `<span class="var">${esc(ph)}</span>`);
+  const desc = `<span class="s">"Hatched by $INCUBATOR holders, round </span><span class="var">${esc(roundN)}</span><span class="s">. Pitched by </span>${me ? `<span class="s">${esc(short(me.wallet))}</span>` : `<span class="var">your wallet</span>`}<span class="s">. ${pitch ? esc(pitch) : ""}</span>${pitch ? "" : `<span class="var">your pitch</span>`}<span class="s">"</span>`;
+  const xv = $("#fX").value.trim();
+  $("#codeMeta").innerHTML =
+`<span class="k">file</span>        ${ticker ? `<span class="s">${esc(ticker)}.png</span>` : `<span class="var">TICKER.png</span>`} <span class="k">(1000×1000, drawn by the engine)</span>
+<span class="k">name</span>        ${str(name, "coin name")}
+<span class="k">symbol</span>      ${str(ticker, "TICKER")}
+<span class="k">description</span> ${desc}
+<span class="k">twitter</span>     ${xv ? `<span class="s">"${esc(xv)}"</span>` : `<span class="s">""</span>`}
+<span class="k">website</span>     <span class="s">"the $INCUBATOR site"</span>
+<span class="k">showName</span>    <span class="s">"true"</span>`;
+  $("#codeCreate").innerHTML =
+`{
+  <span class="k">"action"</span>: <span class="s">"create"</span>,
+  <span class="k">"tokenMetadata"</span>: { <span class="k">"name"</span>: ${str(name, "coin name")}, <span class="k">"symbol"</span>: ${str(ticker, "TICKER")}, <span class="k">"uri"</span>: <span class="var">metadataUri from step 1</span> },
+  <span class="k">"mint"</span>: <span class="var">fresh keypair</span>,
+  <span class="k">"denominatedInSol"</span>: <span class="s">"true"</span>,
+  <span class="k">"amount"</span>: <span class="n">0</span>,
+  <span class="k">"pool"</span>: <span class="s">"pump"</span>
+}`;
+  paintInside();
+}
+["#fName", "#fTicker", "#fPitch", "#fX"].forEach((id) => $(id).addEventListener("input", (e) => {
+  if (id === "#fTicker") e.target.value = cleanTicker(e.target.value);
+  composer();
+}));
+
+function formState() {
+  const live = !!S?.live;
+  const b = $("#fGo");
+  b.textContent = !live ? "Pitching opens at launch" : !me ? "Connect to pitch" : "Submit pitch";
+  b.disabled = !live || (me && !me.canSubmit);
+  const m = $("#fMsg");
+  if (!m.dataset.sticky) {
+    m.className = "form-msg";
+    m.textContent = !live ? `Hold ${fmtBig(S?.rules?.submitMinHold ?? 1e6)} $INCUBATOR to pitch once Round 1 opens.`
+      : !me ? `Pitching takes ${fmtBig(S.rules?.submitMinHold ?? 1e6)} $INCUBATOR. Sign in with a message, no transaction.`
+      : !me.canSubmit ? me.why || "You can't pitch right now." : "";
+  }
+}
+
+$("#pform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("#fMsg");
+  if (!S?.live) return;
+  if (!me) return openWallets();
+  const body = { ticker: cleanTicker($("#fTicker").value), name: $("#fName").value.trim(), pitch: $("#fPitch").value.trim() };
+  const x = $("#fX").value.trim(); if (x) body.x = x;
+  const fail = (t) => { m.dataset.sticky = "1"; setTimeout(() => delete m.dataset.sticky, 6000); m.className = "form-msg err"; m.textContent = t; };
+  if (!/^[A-Z0-9]{2,10}$/.test(body.ticker)) return fail("Ticker: 2 to 10 letters or digits.");
+  if (!body.name || !body.pitch) return fail("Add a name and a one-line pitch.");
+  $("#fGo").disabled = true;
+  try {
+    await api("/api/ideas", { method: "POST", body: JSON.stringify(body) });
+    m.dataset.sticky = "1"; m.className = "form-msg ok"; m.textContent = `$${body.ticker} is on the board.`;
+    setTimeout(() => delete m.dataset.sticky, 6000);
+    $("#pform").reset(); composer();
+    await Promise.all([loadMe(), api("/api/state").then(render)]);
+  } catch (err) {
+    fail(err.message);
+  } finally { formState(); }
+});
+
+/* ---------------- vote ---------------- */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-vote]"); if (!b) return;
+  if (!S?.live) return;
+  if (!me) return openWallets();
+  const id = Number(b.dataset.vote);
+  try {
+    if (me.vote === id) await api("/api/vote", { method: "DELETE" });
+    else await api("/api/vote", { method: "POST", body: JSON.stringify({ ideaId: id }) });
+    await loadMe();
+  } catch (err) { toast(err.message); }
+});
 
 /* ---------------- wallet sign-in (message only) ---------------- */
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -294,7 +377,6 @@ function providers() {
   if (ph) out.push({ name: "Phantom", p: ph });
   if (window.solflare?.isSolflare) out.push({ name: "Solflare", p: window.solflare });
   if (window.backpack?.solana) out.push({ name: "Backpack", p: window.backpack.solana });
-  else if (window.backpack?.isBackpack) out.push({ name: "Backpack", p: window.backpack });
   if (!out.length && window.solana) out.push({ name: "Solana wallet", p: window.solana });
   return out;
 }
@@ -303,7 +385,7 @@ function openWallets() {
   $("#wMsg").textContent = ""; $("#wMsg").className = "form-msg";
   $("#wlist").innerHTML = list.length
     ? list.map((w, i) => `<button class="wbtn" type="button" data-w="${i}">${esc(w.name)} <small>sign a message</small></button>`).join("")
-    : `<p class="muted">No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or open this page inside your wallet's browser.</p>`;
+    : `<p class="muted">No Solana wallet in this browser. Install Phantom, Solflare or Backpack, or open this page in your wallet's browser.</p>`;
   $$("#wlist [data-w]").forEach((b) => b.addEventListener("click", () => signIn(list[+b.dataset.w])));
   $("#wmodal").hidden = false;
 }
@@ -324,7 +406,7 @@ async function signIn(w) {
     toast(`Signed in as ${short(wallet)}`);
   } catch (e) {
     msg.className = "form-msg err";
-    msg.textContent = e?.status ? e.message : e?.code === 4001 || /reject/i.test(e?.message || "") ? "You cancelled the signature." : "Sign-in didn't work. The nest may not be open yet.";
+    msg.textContent = e?.status ? e.message : e?.code === 4001 || /reject/i.test(e?.message || "") ? "You cancelled the signature." : "Sign-in didn't work. Sign-in opens with Round 1.";
   }
 }
 function signOut(silent) {
@@ -338,130 +420,59 @@ async function loadMe() {
   if (S) render(S);
 }
 function paintMe() {
-  const b = $("#connect");
-  b.textContent = me ? short(me.wallet) : "Connect";
+  $("#connect").textContent = me ? short(me.wallet) : innerWidth < 720 ? "Connect" : "Connect wallet";
   $("#mine").hidden = !me;
   if (me) {
     $("#mWallet").textContent = short(me.wallet);
     $("#mBal").textContent = me.balance == null ? "–" : fmtBig(me.balance);
     $("#mOwed").textContent = sol(me.owedSol); $("#mPaid").textContent = sol(me.paidSol);
   }
-  formState();
+  formState(); composer();
 }
-$("#connect").addEventListener("click", () => (me ? (confirm("Sign out?") && signOut()) : openWallets()));
+$("#connect").addEventListener("click", () => (me ? confirm("Sign out?") && signOut() : openWallets()));
 $("#wClose").addEventListener("click", () => ($("#wmodal").hidden = true));
 $("#wmodal").addEventListener("click", (e) => { if (e.target.id === "wmodal") $("#wmodal").hidden = true; });
 addEventListener("keydown", (e) => { if (e.key === "Escape") $("#wmodal").hidden = true; });
-
 $("#ca").addEventListener("click", async () => {
   const ca = S?.token?.mint; if (!ca) return;
   try { await navigator.clipboard.writeText(ca); toast("Contract address copied"); } catch { toast(ca); }
 });
 
-/* ---------------- pitch ---------------- */
-function formState() {
-  const live = !!S?.live;
-  const ok = live && (!me || me.canSubmit);
-  ["#fTicker", "#fName", "#fPitch", "#fX"].forEach((id) => ($(id).disabled = !live));
-  $("#fGo").disabled = !live;
-  const m = $("#fMsg");
-  if (!m.dataset.sticky) {
-    m.className = "form-msg";
-    m.textContent = !live ? "Pitching opens when $INCUBATOR launches."
-      : !me ? "Connect your wallet to pitch."
-      : !ok ? (me.why || "You can't pitch right now.") : "";
-  }
-}
-$("#mTicker").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
-$("#mini").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if ($("#mTicker").value) $("#fTicker").value = $("#mTicker").value;
-  if ($("#mName").value) $("#fName").value = $("#mName").value;
-  const el = $("#pitch"), off = -(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) + 16);
-  if (window.__lenis) window.__lenis.scrollTo(el, { offset: off }); else el.scrollIntoView({ behavior: "smooth" });
-  setTimeout(() => { const t = !$("#fTicker").value ? "#fTicker" : !$("#fName").value ? "#fName" : "#fPitch"; if (!$(t).disabled) $(t).focus({ preventScroll: true }); }, 900);
-});
-$("#fTicker").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
-$("#pform").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const m = $("#fMsg");
-  if (!S?.live) return;
-  if (!me) return openWallets();
-  const body = { ticker: $("#fTicker").value.trim(), name: $("#fName").value.trim(), pitch: $("#fPitch").value.trim() };
-  const x = $("#fX").value.trim(); if (x) body.x = x;
-  if (!/^[A-Z0-9]{2,10}$/.test(body.ticker)) { m.className = "form-msg err"; m.textContent = "Ticker: 2 to 10 letters or digits."; return; }
-  if (!body.name || !body.pitch) { m.className = "form-msg err"; m.textContent = "Add a name and a one-line pitch."; return; }
-  $("#fGo").disabled = true;
-  try {
-    await api("/api/ideas", { method: "POST", body: JSON.stringify(body) });
-    m.dataset.sticky = "1"; m.className = "form-msg ok"; m.textContent = `$${body.ticker} is in the clutch.`;
-    setTimeout(() => delete m.dataset.sticky, 6000);
-    $("#pform").reset(); wobble(true); flakes(6);
-    await Promise.all([loadMe(), api("/api/state").then(render)]);
-  } catch (err) {
-    m.dataset.sticky = "1"; setTimeout(() => delete m.dataset.sticky, 6000);
-    m.className = "form-msg err"; m.textContent = err.message;
-  } finally { $("#fGo").disabled = !S?.live; }
-});
-
-/* ---------------- vote ---------------- */
-document.addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-vote]"); if (!b) return;
-  if (!S?.live) return;
-  if (!me) return openWallets();
-  const id = Number(b.dataset.vote);
-  try {
-    if (me.vote === id) await api("/api/vote", { method: "DELETE" });
-    else await api("/api/vote", { method: "POST", body: JSON.stringify({ ideaId: id }) });
-    await loadMe(); wobble(false);
-  } catch (err) { toast(err.message); }
-});
-
-/* ---------------- nav colour ---------------- */
+/* ---------------- nav ---------------- */
 function navTheme() {
   const nav = $("#nav"), y = nav.offsetHeight / 2;
-  const at = document.elementsFromPoint(innerWidth / 2, y).find((el) => el.closest("section, footer") && !el.closest(".nav"));
-  const sec = at?.closest("section, footer");
-  const dark = sec?.classList.contains("hatched");
-  nav.classList.toggle("dark", !!dark);
-  nav.classList.toggle("solid", scrollY > 40);
-  const bg = sec ? getComputedStyle(sec).backgroundColor : "transparent";
-  nav.style.setProperty("--navbg", bg === "rgba(0, 0, 0, 0)" ? "var(--shell)" : bg);
+  const under = document.elementsFromPoint(innerWidth / 2, y).find((el) => !el.closest(".nav"));
+  nav.classList.toggle("dark", !!under?.closest("[data-dark], .chamber"));
+  nav.classList.toggle("solid", scrollY > 8);
 }
 addEventListener("scroll", navTheme, { passive: true });
+addEventListener("resize", navTheme);
 
-/* ---------------- motion ---------------- */
+/* ---------------- motion: one entrance, smooth scroll ---------------- */
 function enter() {
-  if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-  tl.from("#word", { yPercent: 70, duration: 1.2 })
-    .from(".egg-stage", { y: -60, scale: 0.92, opacity: 0, duration: 1.0, ease: "back.out(1.6)" }, 0.15)
-    .from(".hero-l > *", { y: 24, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.25)
-    .from(".round", { y: 30, opacity: 0, duration: 0.9 }, 0.35)
-    .add(() => wobble(true), 1.1);
-  if (window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.to(".egg-stage", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    $$(".step").forEach((st, i) => gsap.from(st.querySelector("figure"), {
-      y: 40, opacity: 0, duration: 0.9, ease: "expo.out", delay: i * 0.08,
-      scrollTrigger: { trigger: ".steps", start: "top 80%" } }));
-  }
+  if (!window.gsap || reduce) return;
+  gsap.timeline({ defaults: { ease: "expo.out" } })
+    .from(".hero-copy > *", { y: 18, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.05)
+    .from(".chamber", { opacity: 0, scale: 0.985, duration: 1.1 }, 0)
+    .from(".composer", { y: 26, opacity: 0, duration: 0.9 }, 0.2);
 }
 function smooth() {
-  if (!window.Lenis || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.Lenis || reduce) return;
   const lenis = new Lenis({ lerp: 0.12 });
   window.__lenis = lenis;
-  if (window.gsap) { gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); lenis.on("scroll", () => window.ScrollTrigger?.update()); }
+  if (window.gsap) { gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
   $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
     const id = a.getAttribute("href"); if (id.length < 2) return;
     const el = $(id); if (!el) return; e.preventDefault();
-    lenis.scrollTo(el, { offset: id === "#top" ? 0 : -(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) + 16) });
+    const navH = $("#nav").offsetHeight;
+    lenis.scrollTo(el, { offset: id === "#top" ? 0 : -(navH + 12) });
+    if (id === "#composer") setTimeout(() => $("#fName").focus({ preventScroll: true }), 900);
   }));
 }
 
 /* ---------------- boot ---------------- */
-document.fonts?.ready.then(() => { fitWord(); window.ScrollTrigger?.refresh(); });
-fitWord();
-addEventListener("resize", () => { fitWord(); navTheme(); });
+composer();
+document.fonts?.ready.then(() => { lastLogo = null; composer(); const t = leader().t; egg?.setText(""); egg?.setText(t); });
 smooth(); enter(); navTheme(); tick();
 load(); loadMe();
+window.__inc = { render, get state() { return S; } };

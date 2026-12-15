@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Incubator">
-  <circle cx="32" cy="32" r="32" fill="#F07014"/>
-  <path d="M32 9c-10 0-17.5 14.5-17.5 26.5C14.5 46.5 22 55 32 55s17.5-8.5 17.5-19.5C49.5 23.5 42 9 32 9z" fill="#FFF8EF"/>
-  <path d="M15.6 33.5l6.4-3.6 4.6 4.4 5.6-5.2 5.4 4.6 5.6-4 5.2 3.2" fill="none" stroke="#1C0F06" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<defs><radialGradient id="g" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".45" stop-color="#FFA53A"/><stop offset="1" stop-color="#C9480C"/></radialGradient></defs>
+<rect width="64" height="64" rx="16" fill="#15120F"/>
+<path d="M32 10c-9.5 0-17 15.5-17 28.5C15 48.5 22.6 55 32 55s17-6.5 17-16.5C49 25.5 41.5 10 32 10Z" fill="url(#g)"/>
+<path d="M15.6 33.5l5.2-3.6 4.4 4 4.6-4.6 4.4 4.2 4.8-4.4 4.4 3.8 5.2-3" fill="none" stroke="#15120F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
