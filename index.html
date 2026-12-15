@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 <script src="config.js"></script>
 </head>
 <body>
@@ -83,8 +83,9 @@
       </form>
 
       <div class="stage" id="stage">
-        <div class="col-head"><span>Launch preview</span><span class="mono soft">as it goes to pump.fun</span></div>
-        <article class="card" id="card" aria-label="Launch preview">
+        <div class="col-head"><span>Launch preview <em class="ex-tag" id="exTag" hidden>Example</em></span><span class="mono soft">as it goes to pump.fun</span></div>
+        <div class="deck" id="deck"><i class="ghost g2" aria-hidden="true"></i><i class="ghost g1" aria-hidden="true"></i>
+        <article class="card" id="card" aria-label="Launch preview"><i class="sheen" aria-hidden="true"></i>
           <button class="card-img" id="cardImg" type="button" aria-label="Upload an image for this coin"></button>
           <div class="card-body">
             <div class="card-title"><h3 id="cName">Toast Club</h3><span class="card-tick mono" id="cTick">$TOAST</span></div>
@@ -95,7 +96,7 @@
               <div><dt>Creator fees</dt><dd id="cFees">70% holders · 30% launch fund</dd></div>
             </dl>
           </div>
-        </article>
+        </article></div>
         <p class="stage-note" id="stageNote">Drop an image on the card, or leave it and your ticker becomes the logo.</p>
       </div>
 
@@ -251,6 +252,6 @@
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/app.js?v=5"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

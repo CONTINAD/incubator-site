@@ -84,23 +84,28 @@ function describe(pitch) {
 }
 
 let lastArt = "";
+let EXV = null;   // the example pitch being typed onto the card while the form is untouched
 function paintCard() {
   const name = F.name.value.trim();
   const ticker = cleanTicker(F.ticker.value);
   const pitch = F.pitch.value.trim();
-  $("#cName").textContent = name || PH.name;
-  $("#cName").classList.toggle("ph", !name);
-  $("#cTick").textContent = `$${ticker || PH.ticker}`;
-  $("#cDesc").textContent = describe(pitch || PH.pitch);
-  $("#cDesc").classList.toggle("ph", !pitch);
+  const ex = EXV && !name && !ticker && !pitch && !image ? EXV : null;
+  const pn = ex ? ex.name : PH.name, pt = ex ? ex.ticker : PH.ticker, pp = ex ? ex.pitch : PH.pitch;
+  $("#cName").textContent = name || pn;
+  $("#cName").classList.toggle("ph", !name && !ex);
+  $("#cName").classList.toggle("caret", !!ex && ex.at === "name");
+  $("#cTick").textContent = `$${ticker || pt}`;
+  $("#cDesc").textContent = describe(pitch || pp);
+  $("#cDesc").classList.toggle("ph", !pitch && !ex);
+  $("#cDesc").classList.toggle("caret", !!ex && ex.at === "pitch");
   $("#fCount").textContent = `${[...F.pitch.value].length}/140`;
   const box = $("#cardImg");
   if (image) {
     if (box.dataset.src !== image.url) { box.innerHTML = `<img src="${image.url}" alt="">`; box.dataset.src = image.url; }
     lastArt = "";
   } else {
-    const key = `art:${ticker}`;
-    if (lastArt !== key) { box.innerHTML = art(ticker || PH.ticker); box.dataset.src = ""; lastArt = key; }
+    const t = ticker || pt || PH.ticker, key = `art:${t}`;
+    if (lastArt !== key) { box.innerHTML = art(t); box.dataset.src = ""; lastArt = key; }
   }
   paintStoryCoin();
 }
@@ -523,6 +528,58 @@ function smooth() {
 
 /* ---------------- boot ---------------- */
 paintCard();
+
+/* Example pitches type themselves onto the card until someone touches the form.
+   Tagged "Example" in the stage head; gone the moment you type. */
+(() => {
+  const EX = [
+    { name: "Toast Club", ticker: "TOAST", pitch: "For everyone who burned breakfast this week. Hold it, don't butter it." },
+    { name: "Night Shift", ticker: "SHIFT", pitch: "A coin for people awake at 4am. Every chart looks better at 4am." },
+    { name: "Pocket Moon", ticker: "PMOON", pitch: "A small moon you can keep in your pocket. It launches when holders say so." },
+  ];
+  const deck = $("#deck"), tag = $("#exTag");
+  if (!deck || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let k = 0, timers = [], stopped = false;
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const touched = () => F.name.value || F.ticker.value || F.pitch.value || image;
+  function stop() {
+    if (stopped) return; stopped = true; timers.forEach(clearTimeout); EXV = null; tag.hidden = true;
+    deck.classList.remove("launch", "land"); paintCard();
+  }
+  [F.name, F.ticker, F.pitch].forEach((el) => el.addEventListener("focus", stop));
+  F.file.addEventListener("change", stop);
+  function typeField(field, text, at, done) {
+    let i = 0;
+    const tick = () => {
+      if (stopped || touched()) return stop();
+      EXV[field] = text.slice(0, ++i); EXV.at = at; paintCard();
+      if (i < text.length) later(field === "pitch" ? 26 : 70, tick); else done();
+    };
+    tick();
+  }
+  function run() {
+    if (stopped) return;
+    const e = EX[k % EX.length];
+    EXV = { name: "", ticker: e.ticker, pitch: "", at: "name" }; tag.hidden = false;
+    deck.classList.remove("launch"); deck.classList.add("land"); paintCard();
+    later(600, () => deck.classList.remove("land"));
+    typeField("name", e.name, "name", () => later(200, () => typeField("pitch", e.pitch, "pitch", () => {
+      EXV.at = ""; paintCard();
+      later(3200, () => { if (stopped) return; deck.classList.add("launch"); later(560, () => { k++; run(); }); });
+    })));
+  }
+  later(900, run);
+  // a little depth: the card leans toward the pointer
+  const stage = $("#stage"), card = $("#card");
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    stage.addEventListener("pointermove", (ev) => {
+      const r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      card.style.transform = `rotateY(${(x - .5) * 7}deg) rotateX(${(.5 - y) * 6}deg)`;
+      card.style.setProperty("--mx", x * 100 + "%"); card.style.setProperty("--my", y * 100 + "%");
+    });
+    stage.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  }
+})();
 document.fonts?.ready.then(() => { lastArt = ""; paintCard(); $("#ssImg").dataset.k = ""; paintStoryCoin(); });
 smooth(); enter(); navTheme(); tick();
 load(); loadMe();
