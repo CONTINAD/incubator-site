@@ -510,8 +510,8 @@ function smooth() {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
     const id = a.getAttribute("href"); if (id.length < 2) return;
     const el = $(id); if (!el) return; e.preventDefault();
-    const navH = $("#nav").offsetHeight;
-    lenis.scrollTo(id === "#top" ? 0 : el, { offset: -(navH + 16) });
+    // html { scroll-padding-top } already keeps targets below the nav; Lenis reads it.
+    lenis.scrollTo(id === "#top" ? 0 : el);
     if (id === "#desk") setTimeout(() => F.name.focus({ preventScroll: true }), 900);
   });
 }
