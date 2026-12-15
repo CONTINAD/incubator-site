@@ -151,7 +151,9 @@ async function useFile(file) {
     $("#fImgName").textContent = file.name;
     $("#fImgName").classList.add("set");
     $("#fImgClear").hidden = false;
-    $("#fImgBtn").textContent = "Replace";
+    $("#fImgBtn").textContent = "Replace image";
+    $("#fImgTh").style.backgroundImage = `url("${image.url}")`;
+    $("#fImgTh").classList.add("set");
     paintCard();
   } catch (e) { msg(e.message || "That image couldn't be read.", "err"); }
 }
@@ -161,9 +163,12 @@ function clearImage() {
   $("#fImgName").textContent = "No image: we set your ticker in type.";
   $("#fImgClear").hidden = true;
   $("#fImgBtn").textContent = "Upload image";
+  $("#fImgTh").style.backgroundImage = "";
+  $("#fImgTh").classList.remove("set");
   paintCard();
 }
 $("#fImgBtn").addEventListener("click", () => F.file.click());
+$("#fImgTh").addEventListener("click", () => F.file.click());
 $("#cardImg").addEventListener("click", () => F.file.click());
 $("#fImgClear").addEventListener("click", clearImage);
 F.file.addEventListener("change", () => useFile(F.file.files[0]));
