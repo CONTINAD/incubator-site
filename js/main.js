@@ -202,9 +202,9 @@ function render(s) {
     </a>`).join("");
   $("#hgrid").hidden = hs.length === 0;
   $("#hempty").hidden = hs.length > 0;
-  const RL = { hatched: "hatched", no_quorum: "no quorum", no_ideas: "no pitches", waiting_gas: "waiting for gas", launch_failed: "launch failed" };
+  const RL = { hatched: "hatched", no_quorum: "no quorum", no_ideas: "no pitches", waiting_gas: "waiting for gas", launch_failed: "launch failed", dry_run: "won, launches off", daily_cap: "won, daily cap reached" };
   $("#roundsLog").innerHTML = (s.rounds || []).map((r) =>
-    `<li>Round <b>${esc(r.id)}</b> · ${r.ticker ? `<b>$${esc(r.ticker)}</b> ` : ""}${esc(RL[r.result] || r.result)}</li>`).join("");
+    `<li>Round <b>${esc(r.id)}</b> · ${r.ticker ? `<b>$${esc(r.ticker)}</b> ` : ""}${esc(RL[r.result] || "nothing hatched")}${r.hidden ? ` · ${esc(r.hidden)} hidden by mods` : ""}</li>`).join("");
 
   // stats
   const st = s.stats || {};
