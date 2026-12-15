@@ -289,6 +289,7 @@ function renderRound() {
   $("#rNo").textContent = live ? S.round.id : "";
   $("#eyebrow").classList.toggle("live", !!live);
   $("#eyebrowTxt").textContent = !S.live ? `Round 1 opens when $${SYMBOL} goes live` : live ? `Round ${S.round.id} is open · ${(S.ideas || []).length} on the board` : "Next round starting";
+  if (!S.live && EXR.on) { chip.textContent = "Example round"; return; }
   const ideas = ranked();
   $("#rCount").textContent = `${ideas.length} pitch${ideas.length === 1 ? "" : "es"}`;
   $("#rTop").innerHTML = ideas.length
@@ -299,6 +300,7 @@ function renderRound() {
 function tick() {
   if (!S) return;
   const r = S.round, mins = S.rules?.roundMinutes ?? 10;
+  if (!S.live && EXR.on) { submitState(); return; }
   if (S.live && r?.endsAt) {
     const end = new Date(r.endsAt).getTime(), start = new Date(r.startsAt).getTime();
     const left = end - now();
@@ -579,6 +581,54 @@ paintCard();
     });
     stage.addEventListener("pointerleave", () => { card.style.transform = ""; });
   }
+})();
+/* Before launch the round panel plays an example round, sped up and tagged as one:
+   three example pitches land, backing bars fill, the clock runs out, the leader launches.
+   No numbers are shown, only bars. It stops for good once the engine says we're live. */
+const EXR = { on: false };
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const EX = [["Toast Club", "TOAST"], ["Night Shift", "SHIFT"], ["Pocket Moon", "PMOON"]];
+  const list = $("#rTop"), clock = $("#rClock"), lab = $("#rClockL"), bar = $("#rBar"), count = $("#rCount");
+  let loop = 0;
+  const p2 = (n) => String(n).padStart(2, "0");
+  function paint(rows, lead, done) {
+    list.innerHTML = rows.map((r, k) => `<li class="ex-row${k === lead ? " lead" : ""}${done && k === lead ? " won" : ""}"><span class="th">${art(r.t)}</span><span><b>${esc(r.n)}</b><small>$${esc(r.t)}</small></span><span class="bk"><i style="width:${Math.round(r.v * 100)}%"></i></span>${done && k === lead ? '<em class="won-tag">Launches</em>' : ""}</li>`).join("");
+  }
+  function stopIfLive() { if (S && S.live) { EXR.on = false; renderRound(); return true; } return false; }
+  function round() {
+    if (stopIfLive()) return;
+    EXR.on = true;
+    $("#rChip").textContent = "Example round";
+    const order = [0, 1, 2].map((i) => EX[(i + loop) % 3]);
+    const speed = [0.9 + Math.random() * .3, 0.6 + Math.random() * .3, 0.45 + Math.random() * .3].sort(() => Math.random() - .5);
+    const arrive = [0, 1200, 2600];
+    const rows = [];
+    const T = 9000, t0 = performance.now();
+    let lastPaint = 0;
+    lab.textContent = "Example, sped up. A real round runs 10 minutes.";
+    const step = (t) => {
+      if (stopIfLive()) return;
+      const e = t - t0, k = Math.min(1, e / T);
+      arrive.forEach((a, i) => { if (e >= a && !rows[i]) rows[i] = { n: order[i][0], t: order[i][1], v: 0, s: speed[i] }; });
+      rows.forEach((r) => { r.v = Math.min(.96, r.v + r.s * 0.0016 * (1 + Math.sin(e / 300 + r.s * 9) * .5)); });
+      const ranked = rows.map((r, i) => [r.v, i]).sort((a, b) => b[0] - a[0]);
+      const left = Math.max(0, 600 * (1 - k));
+      clock.textContent = `${p2(Math.floor(left / 60))}:${p2(Math.floor(left % 60))}`;
+      bar.style.transition = "none"; bar.style.width = `${k * 100}%`;
+      count.textContent = `${rows.length} pitch${rows.length === 1 ? "" : "es"}`;
+      if (t - lastPaint > 80) { paint(rows, rows.length ? ranked[0][1] : -1, false); lastPaint = t; }
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        paint(rows, ranked[0][1], true);
+        lab.textContent = `${rows[ranked[0][1]].n} launches. Holders get 70% of its fees.`;
+        loop++; setTimeout(round, 3200);
+      }
+    };
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(round, 600); } });
+  io.observe($("#round"));
 })();
 document.fonts?.ready.then(() => { lastArt = ""; paintCard(); $("#ssImg").dataset.k = ""; paintStoryCoin(); });
 smooth(); enter(); navTheme(); tick();

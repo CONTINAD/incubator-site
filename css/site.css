@@ -421,3 +421,9 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
 }
+.top-list .bk { width: 64px; height: 6px; border-radius: 6px; background: var(--paper-2); overflow: hidden; }
+.top-list .bk i { display: block; height: 100%; background: rgba(14, 14, 16, .28); border-radius: 6px; }
+.top-list li.lead .bk i { background: var(--accent); }
+.top-list li.ex-row { position: relative; }
+.top-list li.won { background: var(--accent-soft); margin: 0 -8px; padding: 6px 8px; border-radius: 10px; }
+.won-tag { position: absolute; right: 8px; top: -9px; font: 600 10.5px var(--sans); font-style: normal; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 999px; }
