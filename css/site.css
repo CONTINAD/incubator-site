@@ -271,6 +271,7 @@ button { cursor: pointer; }
 .story-stage[data-s="3"] .ss-split { opacity: 1; transform: none; }
 .ss-split b { flex: 0 0 calc(var(--w) - 2px); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 550; background: var(--paper-2); }
 .ss-split b:first-child { background: var(--ink); color: var(--paper); }
+.ss-split .lf-short { display: none; }
 .ss-split i { font-style: normal; font-family: var(--mono); font-weight: 400; font-size: 12px; }
 
 /* ---------- board ---------- */
@@ -420,7 +421,8 @@ button { cursor: pointer; }
   .ss-row:not(.you) .ss-tag { display: none; }
   .ss-row:not(.you) { grid-template-columns: 40px minmax(0, 1fr) 28%; }
   .ss-split b { font-size: 12px; white-space: nowrap; padding: 0 10px; }
-  .ss-split b:last-child i { display: none; }
+  .ss-split .lf-long { display: none; }
+  .ss-split .lf-short { display: inline; }
   .board-list { grid-template-columns: minmax(0, 1fr); }
   .empty-big { flex-direction: column; align-items: flex-start; padding: 22px; }
   .fees, .faq { padding: 100px 0; }

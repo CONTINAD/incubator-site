@@ -187,12 +187,12 @@ const shareUrl = (id) => `${API || location.origin}/p/${id}`;
 const xIntent = (i) => `https://x.com/intent/post?text=${encodeURIComponent(`Back ${i.name} ($${i.ticker}) on $${SYMBOL}. The most-backed pitch launches on pump.fun.`)}&url=${encodeURIComponent(shareUrl(i.id))}`;
 function showShare(i) {
   const box = $("#fShare");
-  box.innerHTML = `<a class="btn ink sm" href="${esc(xIntent(i))}" target="_blank" rel="noopener">Post on X</a><button class="btn line sm" type="button" data-copy="${esc(shareUrl(i.id))}">Copy link</button>`;
+  box.innerHTML = `<a class="btn ink sm" href="${esc(xIntent(i))}" target="_blank" rel="noopener">Post on X</a><button class="btn line sm" type="button" data-link="${esc(shareUrl(i.id))}">Copy link</button>`;
   box.hidden = false;
 }
 document.addEventListener("click", async (e) => {
-  const c = e.target.closest("[data-copy]"); if (!c) return;
-  try { await navigator.clipboard.writeText(c.dataset.copy); toast("Link copied"); } catch { toast(c.dataset.copy); }
+  const c = e.target.closest("[data-link]"); if (!c) return;
+  try { await navigator.clipboard.writeText(c.dataset.link); toast("Link copied"); } catch { toast(c.dataset.link); }
 });
 function msg(text, kind = "") { const m = $("#fMsg"); m.textContent = text; m.className = `form-msg ${kind}`; }
 
@@ -259,6 +259,7 @@ function rule(k) {
     quorum: `${r.quorumPct ?? 0.05}%`,
     minpay: `${r.minPayoutSol ?? 0.002} SOL`,
     dev: `${r.devBuySol ?? 0} SOL`,
+    cap: fmt(r.maxLaunchesPerDay ?? 48),
   }[k];
 }
 function render() {
@@ -558,7 +559,7 @@ if (!sPlaying) $("#storyBtn").textContent = "Play";
 new IntersectionObserver(([e]) => { sVisible = e.isIntersecting; sT0 = 0; }, { threshold: 0.35 }).observe(stage);
 new ResizeObserver(() => paintBoard(sIdx, sPlaying ? 0 : 1)).observe(board);
 setStep(0);
-$("#ssClock").textContent = "10:00";
+$("#ssClock").textContent = mmss((S?.rules?.roundMinutes ?? 10) * 60_000);
 requestAnimationFrame(storyFrame);
 
 /* ---------------- nav ---------------- */
@@ -673,14 +674,14 @@ const EXR = { on: false };
     const rows = [];
     const T = 9000, t0 = performance.now();
     let lastPaint = 0;
-    lab.textContent = "Example, sped up. A real round runs 10 minutes.";
+    lab.textContent = `Example, sped up. A real round runs ${S?.rules?.roundMinutes ?? 10} minutes.`;
     const step = (t) => {
       if (stopIfLive()) return;
       const e = t - t0, k = Math.min(1, e / T);
       arrive.forEach((a, i) => { if (e >= a && !rows[i]) rows[i] = { n: order[i][0], t: order[i][1], v: 0, s: speed[i] }; });
       rows.forEach((r) => { r.v = Math.min(.96, r.v + r.s * 0.0016 * (1 + Math.sin(e / 300 + r.s * 9) * .5)); });
       const ranked = rows.map((r, i) => [r.v, i]).sort((a, b) => b[0] - a[0]);
-      const left = Math.max(0, 600 * (1 - k));
+      const left = Math.max(0, (S?.rules?.roundMinutes ?? 10) * 60 * (1 - k));
       clock.textContent = `${p2(Math.floor(left / 60))}:${p2(Math.floor(left % 60))}`;
       bar.style.transition = "none"; bar.style.width = `${k * 100}%`;
       count.textContent = `${rows.length} pitch${rows.length === 1 ? "" : "es"}`;
@@ -688,7 +689,7 @@ const EXR = { on: false };
       if (k < 1) requestAnimationFrame(step);
       else {
         paint(rows, ranked[0][1], true);
-        lab.textContent = `${rows[ranked[0][1]].n} launches. Holders get 70% of its fees.`;
+        lab.textContent = `${rows[ranked[0][1]].n} launches. Holders get ${(S?.rules?.holderShareBps ?? 7000) / 100}% of its fees.`;
         loop++; setTimeout(round, 3200);
       }
     };
