@@ -108,6 +108,7 @@ function paintCard() {
     if (lastArt !== key) { box.innerHTML = art(t); box.dataset.src = ""; lastArt = key; }
   }
   paintStoryCoin();
+  paintDraft();
 }
 F.ticker.addEventListener("input", () => {
   const c = cleanTicker(F.ticker.value);
@@ -288,6 +289,11 @@ function render() {
   $$("[data-copy]").forEach((b) => (b.disabled = !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test($("#" + b.dataset.copy).textContent)));
   const L = S.links || {};
   [["lX", L.x], ["lTg", L.telegram], ["lPump", L.pump], ["lDex", L.dex]].forEach(([id, u]) => { const a = $("#" + id), s = safeUrl(u); a.hidden = !s; if (s) a.href = s; });
+  $("#lState").href = `${API || ""}/api/state`;
+  $("#lState2").href = `${API || ""}/api/state`;
+  $("#lNone").hidden = !!(safeUrl(L.x) || safeUrl(L.telegram));
+  $("#fCa").textContent = mint ? short(mint) : "Launching on pump.fun";
+  $("#closeTxt").textContent = S.live ? (S.round ? `Round ${S.round.id} closes on the clock. The most-backed pitch launches.` : "The next round is starting.") : "Write it now. It's ready to send when Round 1 opens.";
 
   renderRound(); renderBoard(); renderFees(); paintMe(); paintCard();
 }
@@ -347,8 +353,12 @@ function renderBoard() {
   const ideas = ranked();
   const list = $("#boardList");
   $("#boardMeta").textContent = S.live && S.round ? `Round ${S.round.id} · ${ideas.length} open` : "";
+  list.classList.toggle("is-empty", !ideas.length);
   if (!ideas.length) {
-    list.innerHTML = `<div class="empty-big"><p><b>${S.live ? "Nothing on the board this round." : "No pitches yet."}</b> ${S.live ? "Write the first pitch and it's the one to beat." : `The board opens when $${SYMBOL} goes live on pump.fun. Write yours now and it's ready to send.`}</p><a class="btn line sm" href="#desk">Write a pitch</a></div>`;
+    list.innerHTML = `<article class="pitch-card draft" id="draftCard"></article>
+      <div class="slot"><span class="mono">#02</span><p>${S.live ? "Open. Write the first pitch and it's the one to beat." : "Open slot. Pitches land here once Round 1 opens."}</p><a class="mini" href="#desk">Write a pitch</a></div>
+      <div class="slot dim"><span class="mono">#03</span><p>Ranked by backing at the close. Bags that sold don't count.</p></div>`;
+    paintDraft();
   } else {
     const canVote = me?.canVote;
     list.innerHTML = ideas.map((i, k) => {
@@ -368,7 +378,24 @@ function renderBoard() {
   const h = S.hatches || [];
   $("#hatched").innerHTML = h.length
     ? h.map((x) => `<a class="hatch" href="${esc(safeUrl(x.pump) || "#")}" target="_blank" rel="noopener"><span class="th">${thumb(x)}</span><span><b>$${esc(x.ticker)}</b><small>Round ${x.round} · ${short(x.by)}</small></span><span class="mini">pump.fun</span></a>`).join("")
-    : `<p class="empty-line">${S.live ? "Nothing has launched yet. The first winner shows up here." : "Nothing has launched yet. Round 1 starts when the contract goes live."}</p>`;
+    : `<p class="empty-line"><span class="hs-slot" aria-hidden="true"><i></i><i></i><i></i></span>${S.live ? "Nothing has launched yet. The first winner shows up here with its pump.fun page." : "Nothing has launched yet. Round 1 starts when the contract goes live."}</p>`;
+}
+/* the empty board shows the visitor's own draft as the first card: their words, clearly marked as not sent */
+function paintDraft() {
+  const el = $("#draftCard"); if (!el) return;
+  const name = F.name.value.trim(), ticker = cleanTicker(F.ticker.value), pitch = F.pitch.value.trim();
+  const has = name || ticker || pitch || image;
+  const t = ticker || "TICKER";
+  const key = image ? `img:${image.url}` : `art:${t}`;
+  if (el.dataset.k !== key) {
+    el.innerHTML = `<span class="th"></span><div class="pc-body"><div class="pc-top"><b></b><small></small></div><p class="pc-pitch"></p><div class="pc-foot"><span class="d-tag">Your draft · not sent</span><a class="mini" href="#desk">Edit</a></div></div>`;
+    el.querySelector(".th").innerHTML = image ? `<img src="${image.url}" alt="">` : art(t);
+    el.dataset.k = key;
+  }
+  el.querySelector(".pc-top b").textContent = name || "Your coin";
+  el.querySelector(".pc-top small").textContent = `$${t}`;
+  el.querySelector(".pc-pitch").textContent = pitch || (has ? "Add one line about the coin." : "Type a pitch in the desk above and it shows up here, exactly as holders will see it.");
+  el.classList.toggle("blank", !has);
 }
 $("#boardList").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-vote]"); if (!b) return;
@@ -388,7 +415,10 @@ function renderFees() {
   $("#sPaid").textContent = sol(s.paidSol);
   $("#sOwed").textContent = sol(s.owedSol);
   $("#sPayees").textContent = fmt(s.payees);
-  $("#feesMeta").textContent = S.live ? "Totals since launch, straight from the ledger" : "Totals start at launch, straight from the ledger";
+  [["sClaimed", s.claimedSol], ["sPaid", s.paidSol], ["sOwed", s.owedSol], ["sPayees", s.payees]].forEach(([id, v]) => $("#" + id).classList.toggle("zero", !v));
+  $("#sClaimedK").textContent = S.live ? "Since launch, from the claim transactions" : "Starts at launch";
+  $("#sPaidK").textContent = S.live ? "Since launch, sent in SOL" : "Starts at launch";
+  $("#feesMeta").textContent = S.live ? "Totals are since launch, straight from the ledger." : "Totals start at launch, straight from the ledger.";
   const a = S.rules?.holderShareBps / 100, b = S.rules?.launchFundBps / 100;
   if (a && b) { $("#splitA").style.setProperty("--w", `${a}%`); $("#splitB").style.setProperty("--w", `${b}%`); $$(".ss-split b").forEach((el, k) => el.style.setProperty("--w", `${k ? b : a}%`)); }
 }

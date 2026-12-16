@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Instrument+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/site.css?v=11">
 <script src="config.js"></script>
 </head>
 <body>
@@ -85,7 +85,7 @@
 
       <div class="stage" id="stage">
         <div class="col-head"><span>Launch preview <em class="ex-tag" id="exTag" hidden>Example</em></span><span class="mono soft">as it goes to pump.fun</span></div>
-        <div class="deck" id="deck"><i class="ghost g2" aria-hidden="true"></i><i class="ghost g1" aria-hidden="true"></i>
+        <div class="deck" id="deck"><i class="cm tl" aria-hidden="true"></i><i class="cm tr" aria-hidden="true"></i><i class="cm bl" aria-hidden="true"></i><i class="cm br" aria-hidden="true"></i><i class="ghost g2" aria-hidden="true"></i><i class="ghost g1" aria-hidden="true"></i>
         <article class="card" id="card" aria-label="Launch preview"><i class="sheen" aria-hidden="true"></i>
           <button class="card-img" id="cardImg" type="button" aria-label="Upload an image for this coin"></button>
           <div class="card-body">
@@ -104,7 +104,7 @@
       <aside class="round" id="round" aria-label="This round">
         <div class="col-head"><span>Round <b class="mono" id="rNo"></b></span><span class="chip" id="rChip">Opens at launch</span></div>
         <div class="clock">
-          <div class="clock-n mono" id="rClock">10:00</div>
+          <div class="clock-n num" id="rClock">10:00</div>
           <div class="clock-l" id="rClockL">Each round runs ten minutes</div>
           <div class="bar"><i id="rBar"></i></div>
         </div>
@@ -127,13 +127,13 @@
 
 <section class="rules" id="rules" aria-labelledby="rulesH">
   <div class="wrap">
-    <div class="sec-row"><h2 class="h-sm" id="rulesH">The rules in five numbers</h2><span class="soft">Read from the engine, not typed in</span></div>
+    <div class="sec-row"><h2 class="h-sm" id="rulesH"><span class="idx">02</span>The rules in five numbers</h2><span class="soft">Read from the engine, not typed in</span></div>
     <ul class="ledger" id="ledger">
-      <li><b class="mono" data-n="mins">10:00</b><span>per round, then the top pitch launches</span></li>
-      <li><b class="mono" data-n="pitch">1M</b><span>$INCUBATOR held to pitch a coin</span></li>
-      <li><b class="mono" data-n="back">10K</b><span>$INCUBATOR held to back a pitch</span></li>
-      <li><b class="mono" data-n="quorum">0.05%</b><span>of supply has to back the winner</span></li>
-      <li><b class="mono" data-n="share">70%</b><span>of every launch's creator fees go to holders</span></li>
+      <li><em>Round</em><b class="num" data-n="mins">10:00</b><span>per round, then the top pitch launches</span></li>
+      <li><em>To pitch</em><b class="num" data-n="pitch">1M</b><span>$INCUBATOR held to pitch a coin</span></li>
+      <li><em>To back</em><b class="num" data-n="back">10K</b><span>$INCUBATOR held to back a pitch</span></li>
+      <li><em>Quorum</em><b class="num" data-n="quorum">0.05%</b><span>of supply has to back the winner</span></li>
+      <li><em>Holder share</em><b class="num" data-n="share">70%</b><span>of every launch's creator fees go to holders</span></li>
     </ul>
   </div>
 </section>
@@ -141,7 +141,7 @@
 <section class="story" id="how" aria-labelledby="howH">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="howH">One round, <span class="mute">start to finish.</span></h2>
+      <div><span class="idx lab">03 / How it runs</span><h2 class="h2" id="howH">One round, <span class="mute">start to finish.</span></h2></div>
       <button class="btn line sm" id="storyBtn" type="button" aria-pressed="false">Pause</button>
     </div>
     <div class="story-grid">
@@ -152,7 +152,7 @@
         <li><button type="button" data-step="3"><span class="mono">04</span><b>Launch</b><span>The winner goes live on pump.fun from the launch wallet. Its creator fees flow back to holders.</span><i class="prog"></i></button></li>
       </ol>
       <div class="story-stage" id="storyStage" aria-hidden="true">
-        <div class="ss-head"><div class="ss-clock"><span class="mono" id="ssClock">10:00</span><span id="ssLabel">Round open</span></div><em class="ex-tag">Example</em></div>
+        <div class="ss-head"><div class="ss-clock"><span class="num" id="ssClock">10:00</span><span id="ssLabel">Round open</span></div><em class="ex-tag">Example</em></div>
         <div class="ss-board" id="ssBoard">
           <div class="ss-row you" id="ssYou" data-k="you"><i class="ss-img" id="ssImg"></i><span><b id="ssName">Your coin</b><small class="mono" id="ssTick">$TICKER</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
           <div class="ss-row" data-k="a"><i class="ss-img" data-art="TOAST"></i><span><b>Toast Club</b><small class="mono">$TOAST</small></span><em class="ss-meter"><i></i><s></s></em><u class="ss-tag"></u></div>
@@ -172,7 +172,7 @@
 <section class="board" id="board" aria-labelledby="boardH">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="boardH">The board. <span class="mute">Most backed first.</span></h2>
+      <div><span class="idx lab">04 / Board</span><h2 class="h2" id="boardH">The board. <span class="mute">Most backed first.</span></h2></div>
       <span class="soft mono" id="boardMeta"></span>
     </div>
     <div class="board-list" id="boardList">
@@ -189,30 +189,48 @@
 <section class="fees" id="fees" aria-labelledby="feesH">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="feesH">Where the fees go.</h2>
-      <span class="soft" id="feesMeta">Totals since launch, straight from the ledger</span>
+      <div><span class="idx lab">05 / Fees</span><h2 class="h2" id="feesH">Where the fees go.</h2></div>
+      <p class="fees-lede">Every launch is created by one launch wallet, so its creator fees pile up in one pump.fun vault. The engine claims them on a fixed timer and splits every claim the same way.</p>
     </div>
     <div class="split">
-      <div class="split-bar"><b id="splitA" style="--w:70%"></b><b id="splitB" style="--w:30%"></b></div>
-      <div class="split-l"><span><i class="dot a"></i><b data-rule="share">70%</b> to $INCUBATOR holders, in SOL, by bag size</span><span><i class="dot b"></i><b data-rule="fund">30%</b> to the launch fund, which pays for the next launch</span></div>
+      <div class="split-bar">
+        <b class="sp-a" id="splitA" style="--w:70%"><span class="sp-k">Every claim · pro rata by bag</span><span class="sp-n" data-rule="share">70%</span><span class="sp-t">To $INCUBATOR holders<small>In SOL, by bag size, straight to the wallet</small></span></b>
+        <b class="sp-b" id="splitB" style="--w:30%"><span class="sp-n" data-rule="fund">30%</span><span class="sp-t">Launch fund<small>Rent and network fees for the next launch</small></span></b>
+      </div>
     </div>
     <div class="fee-grid">
-      <div class="stat"><span>Fees claimed</span><b class="mono" id="sClaimed">0 SOL</b></div>
-      <div class="stat"><span>Paid to holders</span><b class="mono" id="sPaid">0 SOL</b></div>
-      <div class="stat"><span>Owed, not yet sent</span><b class="mono" id="sOwed">0 SOL</b></div>
-      <div class="stat"><span>Wallets paid</span><b class="mono" id="sPayees">0</b></div>
+      <div class="stat"><span>Fees claimed</span><b class="num" id="sClaimed">0 SOL</b><small id="sClaimedK">Starts at launch</small></div>
+      <div class="stat"><span>Paid to holders</span><b class="num" id="sPaid">0 SOL</b><small id="sPaidK">Starts at launch</small></div>
+      <div class="stat"><span>Owed, not yet sent</span><b class="num" id="sOwed">0 SOL</b><small>Sent once a wallet is owed <i data-rule="minpay">0.002 SOL</i></small></div>
+      <div class="stat"><span>Wallets paid</span><b class="num" id="sPayees">0</b><small>Holders who sold are skipped</small></div>
     </div>
     <div class="treasury">
-      <div class="t-row"><span class="c-k">Token</span><span class="c-v mono" id="tTok">Launching on pump.fun</span><span class="c-act"><button class="mini" data-copy="tTok" type="button" disabled>Copy</button><a class="mini" id="tTokScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
-      <div class="t-row"><span class="c-k">Launch wallet</span><span class="c-v mono" id="tWal">Shown at launch</span><span class="c-act"><button class="mini" data-copy="tWal" type="button" disabled>Copy</button><a class="mini" id="tWalScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
-      <p class="t-note">The launch wallet creates every coin, claims its creator fees and sends holder payouts. Payouts under <b class="mono" data-rule="minpay">0.002 SOL</b> wait until they're worth the transaction.</p>
+      <div class="t-rows">
+        <div class="t-row"><span class="c-k">Token</span><span class="c-v mono" id="tTok">Launching on pump.fun</span><span class="c-act"><button class="mini" data-copy="tTok" type="button" disabled>Copy</button><a class="mini" id="tTokScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
+        <div class="t-row"><span class="c-k">Launch wallet</span><span class="c-v mono" id="tWal">Shown at launch</span><span class="c-act"><button class="mini" data-copy="tWal" type="button" disabled>Copy</button><a class="mini" id="tWalScan" href="#" target="_blank" rel="noopener" hidden>Solscan</a></span></div>
+      </div>
+      <p class="t-note">The launch wallet creates every coin, claims its creator fees and sends holder payouts. Payouts under <b class="mono" data-rule="minpay">0.002 SOL</b> wait until they're worth the transaction. <span id="feesMeta">Totals start at launch, straight from the ledger.</span></p>
     </div>
+  </div>
+</section>
+
+<section class="limits" id="limits" aria-labelledby="limitsH">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="idx lab">06 / Limits</span><h2 class="h2" id="limitsH">What it can't do. <span class="mute">Said up front.</span></h2></div>
+    </div>
+    <ol class="lim-grid">
+      <li><span class="mono">01</span><b>Whales count more.</b><p>Backing is weighted by bag size at the close, so one big holder can pick the winner. The quorum of <i data-rule="quorum">0.05%</i> still applies.</p></li>
+      <li><span class="mono">02</span><b>Copies are refused.</b><p>Name and ticker are checked against the board and every past launch. A duplicate points you to the original so you can back that one.</p></li>
+      <li><span class="mono">03</span><b>Mods can hide a pitch.</b><p>Admin wallets can hide a pitch that breaks the rules before the close. Each round says how many were hidden.</p></li>
+      <li><span class="mono">04</span><b>Launches cost gas.</b><p>Each launch pays account rent and network fees from the launch fund, roughly 0.02 SOL. That's an estimate: the engine logs the real cost of every launch.</p></li>
+    </ol>
   </div>
 </section>
 
 <section class="faq" id="faq" aria-labelledby="faqH">
   <div class="wrap faq-grid">
-    <div><h2 class="h2" id="faqH">Straight <span class="mute">answers.</span></h2></div>
+    <div><span class="idx lab">07 / FAQ</span><h2 class="h2" id="faqH">Straight <span class="mute">answers.</span></h2><p class="faq-note">Every number on this page is read from the engine. Check it yourself in the <a id="lState2" href="/api/state" target="_blank" rel="noopener">live state</a>.</p></div>
     <div class="qa">
       <details><summary>Who can pitch?</summary><p>Anyone holding <b data-rule="pitchHold">1M</b> $INCUBATOR. One pitch per wallet every <span data-rule="cool">60 minutes</span>. Sign in with your wallet: it signs a message, never a transaction.</p></details>
       <details><summary>How does backing work?</summary><p>Hold at least <b data-rule="backHold">10K</b> and pick one pitch. Your weight is your bag at the moment the round closes, so buying late counts and selling early doesn't. You can move your backing until zero.</p></details>
@@ -227,19 +245,31 @@
 
 <section class="close">
   <div class="wrap close-in">
-    <h2 class="h1 sm">Pitch the next one.</h2>
-    <a class="btn ink" href="#desk">Write a pitch</a>
+    <div class="close-l">
+      <h2 class="h1 xl">Pitch the next one.</h2>
+      <p class="close-p"><span id="closeTxt">Write it now. It's ready to send when Round 1 opens.</span></p>
+    </div>
+    <div class="close-r">
+      <a class="btn ink" href="#desk">Write a pitch</a>
+      <a class="btn line" href="#board">See the board</a>
+    </div>
   </div>
 </section>
 
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <span class="brand sm"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 19A8 8 0 0 1 24 19Z"/><rect x="5" y="21.5" width="22" height="3" rx="1.5"/></svg>Incubator</span>
-    <nav class="foot-links" aria-label="Elsewhere"><a id="lX" href="#" target="_blank" rel="noopener" hidden>X</a><a id="lTg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><a id="lPump" href="#" target="_blank" rel="noopener" hidden>pump.fun</a><a id="lDex" href="#" target="_blank" rel="noopener" hidden>Chart</a></nav>
-    <span class="soft">Memecoins are risky. Nothing here is financial advice.</span>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <span class="brand sm"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 19A8 8 0 0 1 24 19Z"/><rect x="5" y="21.5" width="22" height="3" rx="1.5"/></svg>Incubator</span>
+      <p>Holders pitch coins.<br>Holders launch one.</p>
+    </div>
+    <nav class="foot-col" aria-label="On this page"><span class="idx">Site</span><a href="#desk">Pitch desk</a><a href="#how">How it runs</a><a href="#board">Board</a><a href="#fees">Fees</a><a href="#faq">FAQ</a></nav>
+    <nav class="foot-col" aria-label="Check it"><span class="idx">Check it</span><a id="lState" href="/api/state" target="_blank" rel="noopener">Live state (JSON)</a><a href="#fees">Treasury</a><a href="#limits">Limits</a><a id="lPump" href="#" target="_blank" rel="noopener" hidden>pump.fun</a><a id="lDex" href="#" target="_blank" rel="noopener" hidden>Chart</a></nav>
+    <nav class="foot-col" aria-label="Elsewhere"><span class="idx">Elsewhere</span><a id="lX" href="#" target="_blank" rel="noopener" hidden>X</a><a id="lTg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><span class="foot-none" id="lNone">Links go up at launch</span></nav>
+    <div class="foot-ca"><span class="idx">Contract</span><span class="mono" id="fCa">Launching on pump.fun</span></div>
   </div>
+  <div class="wrap foot-base"><span>$INCUBATOR</span><span>Memecoins are risky. Nothing here is financial advice.</span></div>
 </footer>
 
 <div class="modal" id="wmodal" hidden>
@@ -254,6 +284,6 @@
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>
